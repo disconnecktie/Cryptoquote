@@ -102,3 +102,72 @@ export function dailySeed(date: string, quoteId: string): string {
   if (typeof quoteId !== 'string' || !quoteId.trim()) throw new TypeError('Quote ID must not be empty');
   return JSON.stringify(['cryptoquote-cipher-v1', date, quoteId]);
 }
+
+/** Classical keyed alphabets: K1 plaintext, K2 ciphertext, K3 shared, K4 distinct. */
+export type KeyedMethod = 'K1' | 'K2' | 'K3' | 'K4';
+
+export function keywordAlphabet(keyword: string): string {
+  if (typeof keyword !== 'string' || !/^[A-Za-z]+$/.test(keyword)) {
+    throw new TypeError('Keyword must contain only ASCII letters');
+  }
+  return [...new Set(keyword.toUpperCase() + ALPHABET)].join('');
+}
+
+/**
+ * Construct a classical keyed substitution using a deterministic alignment.
+ * Try every cyclic alignment in seeded order; reject fixed points.
+ * Some alphabet pairs have no valid cyclic alignment, so reject those
+ * explicitly rather than silently switching to an unrelated cipher.
+ */
+export function generateKeyedMapping(seed: string, method: KeyedMethod, keyword: string, secondKeyword?: string): CipherMapping {
+  if (typeof seed !== 'string' || !seed.length) throw new TypeError('Seed must be a nonempty string');
+  const keyed = keywordAlphabet(keyword);
+  let plain: string;
+  let cipher: string;
+  switch (method) {
+    case 'K1': plain = keyed; cipher = ALPHABET; break;
+    case 'K2': plain = ALPHABET; cipher = keyed; break;
+    case 'K3': plain = keyed; cipher = keyed; break;
+    case 'K4':
+      if (secondKeyword === undefined) throw new TypeError('K4 requires a second keyword');
+      plain = keyed; cipher = keywordAlphabet(secondKeyword);
+      if (plain === cipher) throw new RangeError('K4 requires distinct keyed alphabets');
+      break;
+    default: throw new TypeError('Unknown keyed cipher method');
+  }
+  const random = seededRandom(JSON.stringify(['keyed-v1', seed, method, plain, cipher]));
+  const start = Math.floor(random() * 26);
+  for (let i = 0; i < 26; i++) {
+    const offset = (start + i) % 26;
+    const mapping = Object.fromEntries([...plain].map((letter, j) => [letter, cipher[(j + offset) % 26]!]));
+    if (isValidMapping(mapping)) return Object.freeze(mapping);
+  }
+  throw new RangeError('No fixed-point-free alignment for these keyed alphabets');
+}
+
+/**
+ * Select the daily classical method and keywords deterministically.
+ * The ordered keyword pool is part of the versioned compatibility contract.
+ * Retry incompatible alignments; K3 guarantees a keyed, valid fallback.
+ */
+export function generateDailyMapping(seed: string, keywords: readonly string[]): CipherMapping {
+  if (typeof seed !== 'string' || !seed.length) throw new TypeError('Seed must be a nonempty string');
+  if (!Array.isArray(keywords) || !keywords.length) throw new TypeError('At least one keyword is required');
+  const pool = [...new Map(keywords.map(word => [keywordAlphabet(word), word])).values()];
+  const random = seededRandom(JSON.stringify(['daily-keyed-v1', seed]));
+  const methods: KeyedMethod[] = pool.length > 1 ? ['K1', 'K2', 'K3', 'K4'] : ['K1', 'K2', 'K3'];
+  const start = Math.floor(random() * methods.length);
+  const firstIndex = Math.floor(random() * pool.length);
+  const first = pool[firstIndex]!;
+  const second = pool.length > 1 ? pool[(firstIndex + 1 + Math.floor(random() * (pool.length - 1))) % pool.length]! : undefined;
+  for (let i = 0; i < methods.length; i++) {
+    const method = methods[(start + i) % methods.length]!;
+    try {
+      return generateKeyedMapping(seed, method, first, second);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+  // K3 with a nonzero shift always succeeds, even with a one-word pool.
+  return generateKeyedMapping(seed, 'K3', first);
+}
