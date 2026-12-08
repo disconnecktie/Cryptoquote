@@ -10,7 +10,7 @@ export function formatTime(ms:number):string{
  const m=Math.floor(seconds/60),s=seconds%60;
  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
-export interface Summary {started:number;solved:number;rate:number;current:number;longest:number;best:number|null;average:number|null;}
+export interface Summary {started:number;solved:number;rate:number;current:number;longest:number;best:number|null;average:number|null;hintCount:number;averageHints:number|null;}
 export function readHistory(storage:Pick<Storage,'length'|'key'|'getItem'>,today:string):SavedSession[]{
  const records:SavedSession[]=[];
  for(let i=0;i<storage.length;i++){
@@ -41,5 +41,8 @@ export function summarize(records:readonly SavedSession[],today:string,difficult
  const current=prev===todayNumber||prev===todayNumber-1?run:0;
  // Phase 1 completions have zero time; exclude unknown durations from timing metrics.
  const times=solved.map(r=>r.elapsedMs).filter(ms=>ms>0);
- return {started:relevant.length,solved:solved.length,rate:relevant.length?Math.round(solved.length/relevant.length*100):0,current,longest,best:times.length?Math.min(...times):null,average:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null};
+ const easySolved=solved.filter(r=>r.play.easiest==='easy');
+ const hintCount=relevant.reduce((sum,r)=>sum+(r.hintCount??0),0);
+ const averageHints=easySolved.length?easySolved.reduce((sum,r)=>sum+(r.hintCount??0),0)/easySolved.length:null;
+ return {hintCount,averageHints,started:relevant.length,solved:solved.length,rate:relevant.length?Math.round(solved.length/relevant.length*100):0,current,longest,best:times.length?Math.min(...times):null,average:times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):null};
 }
