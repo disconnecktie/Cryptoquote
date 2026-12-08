@@ -126,11 +126,11 @@ test('reload restores guesses, selection, undo, redo and difficulty lock',async(
 test('corrupt saved data recovers without crashing',async({page})=>{
  await page.goto('/cryptoquote/');
  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
- await page.evaluate(()=>{
-  const key=Object.keys(localStorage).find(k=>k.startsWith('cryptoquote:daily:v1:'));
-  if(!key)throw new Error('Missing save');
-  localStorage.setItem(key,'invalid JSON');
- });
+ // Inject corruption in the new document, after the old page's final
+ // timer checkpoint and before React reads the saved session.
+ const key=await page.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('cryptoquote:daily:v1:')));
+ if(!key)throw new Error('Missing save');
+ await page.addInitScript(key=>localStorage.setItem(key,'invalid JSON'),key);
  await page.reload();
  await expect(page.getByText('Saved puzzle data could not be restored.',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toBeVisible();
