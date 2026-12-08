@@ -126,12 +126,43 @@ test('reload restores guesses, selection, undo, redo and difficulty lock',async(
 test('corrupt saved data recovers without crashing',async({page})=>{
  await page.goto('/cryptoquote/');
  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
- await page.evaluate(()=>{
-  const key=Object.keys(localStorage).find(k=>k.startsWith('cryptoquote:daily:v1:'));
-  if(!key)throw new Error('Missing save');
-  localStorage.setItem(key,'invalid JSON');
- });
+ // Inject corruption in the new document, after the old page's final
+ // timer checkpoint and before React reads the saved session.
+ const key=await page.evaluate(()=>Object.keys(localStorage).find(k=>k.startsWith('cryptoquote:daily:v1:')));
+ if(!key)throw new Error('Missing save');
+ await page.addInitScript(key=>localStorage.setItem(key,'invalid JSON'),key);
  await page.reload();
  await expect(page.getByText('Saved puzzle data could not be restored.',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toBeVisible();
+});
+
+test('timer persists across reload and reset; statistics reflect a single started day',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.bringToFront();
+ const elapsed=page.locator('[aria-label="Active solving time"]');
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe('00:00');
+ await page.reload();
+ await expect(elapsed).not.toHaveText('00:00');
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await expect(elapsed).not.toHaveText('00:00');
+ await page.getByRole('button',{name:'Statistics',exact:true}).click();
+ const stats=page.getByRole('region',{name:'Your statistics'});
+ await expect(stats).toBeVisible();
+ await expect(stats.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
+ await expect(stats.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
+});
+
+test('timer pauses on blur and resumes on focus',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.bringToFront();
+ const elapsed=page.locator('[aria-label="Active solving time"]');
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe('00:00');
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+ const paused=await elapsed.textContent();
+ await page.waitForTimeout(1200);
+ await expect(elapsed).toHaveText(paused!);
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe(paused);
 });
