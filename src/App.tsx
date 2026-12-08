@@ -7,7 +7,7 @@ import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from 
 import type { PlayState } from './puzzles/play';
 import {freshSession,loadSession,saveSession} from './puzzles/storage';
 import type {SavedSession} from './puzzles/storage';
-import {readHistory,formatTime} from './puzzles/statistics';
+import {readHistory,formatTime,summarize} from './puzzles/statistics';
 import {useActiveClock} from './puzzles/activeClock';
 import {Statistics} from './components/Statistics';
 import {resultText} from './puzzles/share';
@@ -73,7 +73,7 @@ export default function App(){
     if(outcome.state!==play){setPlay(outcome.state);setStarted(true);if(advance&&value)setSelected(nextUnassigned(letters,selected,outcome.state.guesses)??selected);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,.advance-preference,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
+    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,.advance-preference,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -117,7 +117,7 @@ export default function App(){
       </div>
       <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
-      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult text={resultText({...snapshot,elapsedMs:clock.display})!}/></section>}
+      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult text={resultText({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!}/></section>}
       {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={!selected} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={!selected} onClick={()=>enter('')}>Clear</button></div></div>}
       </>}
       {revealed&&<section className="success revealed-result" aria-label="Solution revealed"><h2>Solution revealed</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Today's attempt ended without a solve. A new puzzle arrives at midnight UTC.</p></section>}
