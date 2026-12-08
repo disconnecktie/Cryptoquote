@@ -14,6 +14,7 @@ import {resultText} from './puzzles/share';
 import {ShareResult} from './components/ShareResult';
 
 import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
+import { PlayerHelp, firstVisit, rememberHelp } from './components/PlayerHelp';
 const levels:Difficulty[]=['easy','medium','hard'];
 const descriptions:Record<Difficulty,string>={
   easy:'One solved letter, letter frequency analysis, and common English patterns.',
@@ -21,6 +22,8 @@ const descriptions:Record<Difficulty,string>={
   hard:'No hints. Just you and the encrypted quotation.'
 };
 export default function App(){
+  const [help,setHelp]=useState<'help'|'about'|null>(()=>firstVisit()?'help':null);
+  function closeHelp(){if(help==='help')rememberHelp();setHelp(null);}
   const [theme,setTheme]=useState(readTheme);
   useEffect(()=>{
     document.documentElement.dataset.cryptoquoteTheme=theme;
@@ -53,7 +56,7 @@ export default function App(){
     try {ok=saveSession(daily,window.localStorage,latest.current);}catch{/* storage getter may throw */}
     if(!ok)setStorageWarning('Local storage is unavailable. Progress may not survive a reload.');
   }
-  const clock=useActiveClock(restored.session.elapsedMs,started&&!finished,persist);
+  const clock=useActiveClock(restored.session.elapsedMs,started&&!finished&&!help,persist);
   useEffect(()=>{
     latest.current={...snapshot,elapsedMs:clock.read()};
     persist(latest.current.elapsedMs);
@@ -66,7 +69,7 @@ export default function App(){
     if(outcome.state!==play){setPlay(outcome.state);setStarted(true);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(!started||blocked||(event.target as HTMLElement).closest('.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
+    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -88,7 +91,7 @@ export default function App(){
     setMessage('Difficulty reduced. Nonconflicting guesses retained; completion uses the easiest mode.');
   }
   return <main className="shell" onKeyDown={key}>
-    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><div className="header-controls"><ThemePicker theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>Statistics</button></div></header>
+    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><div className="header-controls"><button className="stats-toggle" onClick={()=>setHelp('help')}>How to Play</button><ThemePicker theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>Statistics</button></div></header>
     {storageWarning&&<p className="storage-warning" role="status">{storageWarning}</p>}
     {showStats&&<Statistics records={[...history,{...snapshot,elapsedMs:clock.display}]} today={daily.puzzle.date}/>}
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
@@ -119,6 +122,7 @@ export default function App(){
     {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}
     </aside>}</div>
-    <footer>Development preview · Progress saved on this browser when storage is available · New puzzles at midnight UTC (reload to refresh)</footer>
+    <footer><nav aria-label="Cryptoquote links"><button onClick={()=>setHelp('about')}>About</button><a href="/">Built with Telaryn</a></nav><p>Progress saved on this browser when storage is available · New puzzles at midnight UTC (reload to refresh)</p></footer>
+    {help&&<PlayerHelp kind={help} onClose={closeHelp}/>}
   </main>;
 }
