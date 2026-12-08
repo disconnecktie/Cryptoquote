@@ -16,6 +16,7 @@ export interface SavedSession {
  /** Optional for compatibility with sessions written before v1.1.0. */
  readonly hintCount?:number;
  readonly hintAvailableAt?:number;
+ readonly hintSeen?:readonly string[];
 }
 export type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 export type LoadResult={session:SavedSession;warning:string};
@@ -63,7 +64,8 @@ export function decodeSession(raw:string,daily:DailyPuzzle):SavedSession|null {
   const validCounter=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
   const hintCount=v.started&&p.difficulty==='easy'&&validCounter(v.hintCount)?v.hintCount:0;
   const hintAvailableAt=hintCount>0&&validCounter(v.hintAvailableAt)?v.hintAvailableAt:0;
-  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
+  const hintSeen=hintCount>0&&Array.isArray(v.hintSeen)?[...new Set(v.hintSeen.filter((id:unknown):id is string=>typeof id==='string'&&/^(?:wrong:[A-Z]:[A-Z]|frequency:[A-Z]|(?:single|contraction|double|pattern|partial):\d+)$/.test(id)))].slice(-512):[];
+  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),...(hintSeen.length?{hintSeen}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
  } catch {return null;}
 }
 export function loadSession(daily:DailyPuzzle,storage:StoragePort):LoadResult {

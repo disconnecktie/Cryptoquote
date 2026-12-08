@@ -8,10 +8,11 @@ const started:SavedSession={...freshSession(daily),started:true,status:'in_progr
 function memory(){const data=new Map<string,string>();return {getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);}};}
 describe('daily session persistence',()=>{
  it('round trips usage and cooldown without invalidating legacy or malformed optional metadata',()=>{
-  const state:SavedSession={...started,play:newPlay('easy',daily.assistance('easy').preSolved),hintCount:3,hintAvailableAt:123456};
+  const state:SavedSession={...started,play:newPlay('easy',daily.assistance('easy').preSolved),hintCount:3,hintAvailableAt:123456,hintSeen:['double:2','wrong:X:Z']};
   const store=memory();expect(saveSession(daily,store,state)).toBe(true);
   expect(loadSession(daily,store).session).toEqual(state);
   expect(decodeSession(JSON.stringify({...state,hintCount:-1}),daily)?.hintCount??0).toBe(0);
+  expect(decodeSession(JSON.stringify({...state,hintSeen:['double:2','double:2','invalid',42]}),daily)?.hintSeen).toEqual(['double:2']);
   expect(decodeSession(JSON.stringify(started),daily)).toEqual(started);
  });
  it('round trips a started session and history',()=>{

@@ -41,7 +41,7 @@ export default function App(){
   const [selected,setSelected]=useState(restored.session.selected);
   const [storageWarning,setStorageWarning]=useState(restored.warning);
   const [message,setMessage]=useState('');
-  const [usage,setUsage]=useState(()=>({count:restored.session.hintCount??0,availableAt:restored.session.hintAvailableAt??0}));
+  const [usage,setUsage]=useState(()=>({count:restored.session.hintCount??0,availableAt:restored.session.hintAvailableAt??0,seen:restored.session.hintSeen??[]}));
   const usageRef=useRef(usage);
   const [hintNow,setHintNow]=useState(Date.now);
   const waitSeconds=hintWaitSeconds(usage.availableAt,hintNow);
@@ -52,7 +52,7 @@ export default function App(){
     const interval=window.setInterval(tick,250);
     return ()=>window.clearInterval(interval);
   },[usage.availableAt,waitSeconds>0]);
-  const [coach,setCoach]=useState<{hint:ContextHint;guesses:PlayState['guesses'];seen:readonly string[]}|null>(null);
+  const [coach,setCoach]=useState<{hint:ContextHint;guesses:PlayState['guesses']}|null>(null);
   const [started,setStarted]=useState(restored.session.started);
   const [pending,setPending]=useState<Difficulty|null>(null);
   const [revealed,setRevealed]=useState(restored.session.status==='revealed');
@@ -69,18 +69,18 @@ export default function App(){
   function requestHint(){
     const now=Date.now();
     if(!canCoach||hintWaitSeconds(usageRef.current.availableAt,now)>0)return;
-    const seen=coach?.guesses===play.guesses?coach.seen:[];
+    const seen=usageRef.current.seen;
     const hint=nextContextHint(daily.puzzle.ciphertext,daily.reveal().text,play.guesses,seen);
-    setCoach({hint,guesses:play.guesses,seen:hint.kind==='fallback'?[]:[...seen,hint.id]});
-    const next={count:usageRef.current.count+1,availableAt:now+HINT_COOLDOWN_MS};
+    setCoach({hint,guesses:play.guesses});
+    const next={count:usageRef.current.count+1,availableAt:now+HINT_COOLDOWN_MS,seen:hint.kind==='fallback'?[]:[...seen,hint.id].slice(-512)};
     usageRef.current=next;
     setUsage(next);setHintNow(now);
-    latest.current={...latest.current,hintCount:next.count,hintAvailableAt:next.availableAt};
+    latest.current={...latest.current,hintCount:next.count,hintAvailableAt:next.availableAt,hintSeen:next.seen};
     persist(clock.read());
   }
   const [history]=useState(()=>{try{return readHistory(window.localStorage,daily.puzzle.date);}catch{return [];}});
   const [showStats,setShowStats]=useState(false);
-  const snapshot:SavedSession={version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':revealed?'revealed':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs,hintCount:usage.count,hintAvailableAt:usage.availableAt};
+  const snapshot:SavedSession={version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':revealed?'revealed':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs,hintCount:usage.count,hintAvailableAt:usage.availableAt,hintSeen:usage.seen};
   const latest=useRef(snapshot);
   function persist(ms:number){
     latest.current={...latest.current,elapsedMs:ms};
