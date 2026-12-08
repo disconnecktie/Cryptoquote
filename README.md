@@ -1,19 +1,45 @@
 # Cryptoquote
 
-A modern daily quotation puzzle, developed independently from Telaryn's core services.
+**A new quotation. A new challenge. Every day.**
 
-**Status:** Playable daily puzzle; hosting is managed by Telaryn.
+Cryptoquote is a free daily substitution puzzle built independently using Telaryn's AI-assisted project management workflow. Decode a historical quotation by replacing encrypted letters with their original letters, then discover the author and source.
+
+[Play today's Cryptoquote](https://telaryn.app/cryptoquote/)
+
+**Latest source release:** v1.0.1. Production updates are deployed separately through Telaryn.
+
+![Cryptoquote — daily puzzles, free to play](public/social-card.png)
+
+## Features
+
+- 365 curated historical quotations from 34 authors, with source links and a deterministic annual rotation.
+- Three difficulty modes: Easy (one solved letter, frequency analysis and common patterns), Medium (one solved letter), and Hard (no hints).
+- Physical and on-screen keyboards, substitution tracking, undo/redo and reset.
+- Optional automatic advancement to the next unfilled letter.
+- Browser-local progress, active solving time, completion statistics and streaks; no account required.
+- Spoiler-free result sharing, with difficulty, time and multi-day streaks where applicable.
+- Countdown to the next daily challenge after completing or revealing a puzzle. New puzzles arrive at midnight UTC.
+- Dark, Light and Kruszynko themes, first-visit help, and responsive desktop and mobile layouts.
+- Home-screen installation metadata and icons for supported browsers. Internet access is required; no offline service worker.
+
+## What's new in v1.0.1
+
+The annual catalog received a full editorial screening and 15 owner-approved quotation replacements. The remaining 350 quotation identities and scheduled positions were preserved. This release also adds the countdown, optional auto-advance, improved sharing, branded link previews, home-screen metadata, timer pauses during confirmation prompts, a scoped favicon, and version information in About.
+
+See the [editorial review](docs/editorial-review-2026-12.md) for scope and verification limitations.
 
 ## Development
 
 Requires Node.js 22.12+ and npm.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
 Open http://127.0.0.1:5173/cryptoquote/.
+
+### Verification
 
 ```sh
 npm run typecheck
@@ -23,6 +49,17 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The build output is dist/. The public URL is https://telaryn.app/cryptoquote/. This repository does not deploy automatically. See [architecture](docs/architecture.md).
+Foundation CI runs type checking, unit tests, the production build and Playwright browser tests. Build output is in `dist/`.
 
-Software license: see LICENSE. Quotation data will have documented reuse terms separately.
+## Architecture and deployment
+
+Built with React, TypeScript and Vite. The cipher, daily schedule and browser-local session handling are independent of Telaryn's authenticated services. The production application is served under `/cryptoquote/` through Telaryn's gateway, which builds a pinned Cryptoquote commit. Merging into this repository does not automatically deploy production.
+
+- [Architecture](docs/architecture.md)
+- [Quotation sourcing and review policy](docs/quotation-policy.md)
+- [Dataset documentation](src/data/README.md)
+- [Local storage and statistics](docs/local-storage.md)
+
+## Licensing
+
+The software is licensed under the [MIT License](LICENSE). Historical quotation texts have separately documented US public-domain reuse bases; the software license does not claim ownership of them or establish worldwide copyright clearance. See the quotation policy for details.
