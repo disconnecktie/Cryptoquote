@@ -131,8 +131,6 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .stats-breakdown dl>div {display:flex;justify-content:space-between;gap:8px;padding:3px 0;}
 
 .reveal-action {margin-left:auto;color:var(--muted);}
-.share-result p {font-size:.8rem;color:var(--muted);margin:6px 0;}
-.share-result textarea {width:100%;background:var(--control);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font:inherit;resize:vertical;}
 .revealed-result {margin-top:12px;}
 
 .player-help { color:var(--text); background:var(--surface); border:1px solid var(--panel-border); border-radius:12px; width:min(560px,calc(100% - 24px)); max-height:calc(100dvh - 32px); padding:clamp(16px,4vw,26px); overflow:auto; }
@@ -157,11 +155,11 @@ footer nav button { font-size:inherit; }
 
 .advance-preference {display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);min-height:44px;}
 .advance-preference input {width:18px;height:18px;accent-color:var(--active);}
-.next-puzzle {margin-top:16px;padding:14px;border:1px solid var(--panel-border);border-radius:8px;text-align:center;}
+.next-puzzle {margin:0 0 16px;padding:14px;border:1px solid var(--panel-border);border-radius:8px;text-align:center;}
 .next-puzzle p {margin:6px 0;color:var(--muted);}
 .next-puzzle time {font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);}
 
 .achievement-dialog {width:min(560px,calc(100% - 24px));}
-.achievement-preview {display:block;max-width:100%;max-height:54dvh;width:auto;height:auto;margin:14px auto;border:1px solid var(--panel-border);border-radius:6px;object-fit:contain;}
+.achievement-preview {display:block;max-width:100%;max-height:48dvh;width:auto;height:auto;margin:14px auto;border:1px solid var(--panel-border);border-radius:6px;object-fit:contain;}
 .achievement-dialog button[aria-pressed=true] {background:var(--active);color:var(--active-text);border-color:var(--active-border);}
 .achievement-dialog .image-download {display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;background:var(--control);color:var(--text);border:1px solid var(--border);border-radius:6px;text-decoration:none;font-size:.82rem;}
