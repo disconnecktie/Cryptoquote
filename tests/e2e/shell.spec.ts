@@ -166,3 +166,22 @@ test('timer pauses on blur and resumes on focus',async({page})=>{
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect.poll(async()=>await elapsed.textContent()).not.toBe(paused);
 });
+
+test('reveal requires confirmation and permanently ends the daily attempt',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByRole('group',{name:'Encrypted quotation'})).toBeVisible();
+ await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
+ await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Solution revealed'})).toBeVisible();
+ await expect(page.getByRole('group',{name:'On-screen keyboard'})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('region',{name:'Solution revealed'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Statistics',exact:true}).click();
+ await expect(page.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
+ await expect(page.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
+});

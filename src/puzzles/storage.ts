@@ -11,7 +11,7 @@ export interface SavedSession {
  readonly started:boolean;
  readonly play:PlayState;
  readonly selected:string;
- readonly status:'ready'|'in_progress'|'solved';
+ readonly status:'ready'|'in_progress'|'solved'|'revealed';
  readonly elapsedMs:number;
 }
 export type StoragePort=Pick<Storage,'getItem'|'setItem'>;
@@ -55,7 +55,7 @@ export function decodeSession(raw:string,daily:DailyPuzzle):SavedSession|null {
   if(!v.started&&(Object.keys(guesses).length||past.length||future.length||v.selected!==''||v.elapsedMs!==0))return null;
   const answer=candidate(daily.puzzle.ciphertext,guesses);
   const solved=v.started&&answer!==null&&daily.check(answer).solved;
-  const status=!v.started?'ready':solved?'solved':'in_progress';
+  const status=!v.started?'ready':solved?'solved':v.status==='revealed'?'revealed':'in_progress';
   if(v.status!==status)return null;
   return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
  } catch {return null;}

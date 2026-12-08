@@ -129,3 +129,8 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .stats-breakdown h3 {text-transform:capitalize;font-size:.95rem;margin:0 0 8px;}
 .stats-breakdown dl {margin:0;}
 .stats-breakdown dl>div {display:flex;justify-content:space-between;gap:8px;padding:3px 0;}
+
+.reveal-action {margin-left:auto;color:var(--muted);}
+.share-result p {font-size:.8rem;color:var(--muted);margin:6px 0;}
+.share-result textarea {width:100%;background:var(--control);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;font:inherit;resize:vertical;}
+.revealed-result {margin-top:12px;}
