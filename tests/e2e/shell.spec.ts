@@ -6,7 +6,8 @@ test('built daily game loads and supports keyboard and touch controls',async({pa
   await expect(page.getByRole('heading',{name:'Daily puzzle'})).toBeVisible();
   const tile=page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button').first();
   const label=await tile.getAttribute('aria-label');
-  const encrypted=label!.split(' ')[1]!;
+  const encrypted=label?.match(/^Encrypted ([A-Z]), guess blank$/)?.[1];
+  if (!encrypted) throw new Error('Unexpected initial tile label: '+label);
   const plain=encrypted==='A'?'B':'A';
   await tile.click();await page.keyboard.press(plain);
   await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
