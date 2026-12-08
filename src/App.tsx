@@ -11,7 +11,6 @@ import {readHistory,formatTime,summarize} from './puzzles/statistics';
 import {useActiveClock} from './puzzles/activeClock';
 import {Statistics} from './components/Statistics';
 import {achievement} from './puzzles/shareCard';
-import {resultText} from './puzzles/share';
 import {ShareResult} from './components/ShareResult';
 
 import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
@@ -97,6 +96,7 @@ export default function App(){
   }
   return <main className="shell" onKeyDown={key}>
     <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><div className="header-controls"><button className="stats-toggle" onClick={()=>setHelp('help')}>How to Play</button><ThemePicker theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>Statistics</button></div></header>
+    {finished&&<NextPuzzle date={daily.puzzle.date}/>}
     {storageWarning&&<p className="storage-warning" role="status">{storageWarning}</p>}
     {showStats&&<Statistics records={[...history,{...snapshot,elapsedMs:clock.display}]} today={daily.puzzle.date}/>}
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
@@ -118,11 +118,11 @@ export default function App(){
       </div>
       <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
-      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult theme={theme} achievement={achievement({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!} text={resultText({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!}/></section>}
+      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult theme={theme} achievement={achievement({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!}/></section>}
       {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={!selected} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={!selected} onClick={()=>enter('')}>Clear</button></div></div>}
       </>}
       {revealed&&<section className="success revealed-result" aria-label="Solution revealed"><h2>Solution revealed</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Today's attempt ended without a solve. A new puzzle arrives at midnight UTC.</p></section>}
-      </div>{finished&&<NextPuzzle date={daily.puzzle.date}/>}</>}
+      </div></>}
     </section>
     {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}

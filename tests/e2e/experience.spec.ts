@@ -46,6 +46,10 @@ test('countdown after reveal and pause during confirmations',async({page})=>{
  await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
  await expect(page.getByRole('region',{name:'Next daily puzzle'})).toBeVisible();
  await expect(page.getByLabel('Time until next puzzle')).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
+ await page.reload();
+ const countdown=page.getByRole('region',{name:'Next daily puzzle'});
+ await expect(countdown).toBeVisible();
+ expect(await countdown.evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('.workspace')!)&Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
 });
 test('built assets, manifest scope and version are correct',async({page,request})=>{
  await page.goto('/cryptoquote/');
@@ -67,5 +71,5 @@ test('built assets, manifest scope and version are correct',async({page,request}
  }
  expect((await request.get('/cryptoquote/favicon.svg')).ok()).toBe(true);
  await page.getByRole('button',{name:'About',exact:true}).click();
- await expect(page.getByRole('dialog').getByText('Version 1.0.2',{exact:true})).toBeVisible();
+ await expect(page.getByRole('dialog').getByText('Version 1.0.3',{exact:true})).toBeVisible();
 });

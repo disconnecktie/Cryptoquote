@@ -25,7 +25,7 @@ test('preview PNG dimensions, theme colors and download fallback',async({page})=
  await solve(page);
  for(const theme of ['Dark','Light','Kruszynko']){
   await page.getByRole('button',{name:theme+' theme'}).click();
-  await page.getByRole('button',{name:'Share achievement card'}).click();
+  await page.getByRole('button',{name:'Share result'}).click();
   const dialog=page.getByRole('dialog',{name:'Share your achievement'});
   const image=dialog.getByRole('img');
   for(const [format,height] of [['Story',1920],['Feed',1350]] as const){
@@ -49,9 +49,10 @@ test('preview PNG dimensions, theme colors and download fallback',async({page})=
   expect((await downloadPromise).suggestedFilename()).toMatch(/-feed\.png$/);
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Share achievement card'})).toBeFocused();
+  await expect(page.getByRole('button',{name:'Share result'})).toBeFocused();
  }
- await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Share result',exact:true})).toHaveCount(1);
 });
 test('native file share receives PNG and cancellation is harmless',async({page})=>{
  await page.addInitScript(()=>{
@@ -62,7 +63,7 @@ test('native file share receives PNG and cancellation is harmless',async({page})
   }});
  });
  await solve(page);
- await page.getByRole('button',{name:'Share achievement card'}).click();
+ await page.getByRole('button',{name:'Share result'}).click();
  await page.getByRole('button',{name:'Share image',exact:true}).click();
  const data=JSON.parse((await page.evaluate(()=>sessionStorage.getItem('card-share')))!);
  expect(data).toMatchObject({keys:['files'],type:'image/png'});
@@ -73,10 +74,10 @@ test('native file share receives PNG and cancellation is harmless',async({page})
 });
 test('unfinished and revealed attempts cannot generate cards',async({page})=>{
  await page.goto('/cryptoquote/');
- await expect(page.getByRole('button',{name:'Share achievement card'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Share result'})).toHaveCount(0);
  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
- await expect(page.getByRole('button',{name:'Share achievement card'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Share result'})).toHaveCount(0);
  await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
  await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
- await expect(page.getByRole('button',{name:'Share achievement card'})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Share result'})).toHaveCount(0);
 });

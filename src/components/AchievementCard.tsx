@@ -18,7 +18,7 @@ export function AchievementCard({result,theme,onClose}:{result:Achievement;theme
   makeCard(result,format,theme).then(file=>{
    if(!active)return;
    url=URL.createObjectURL(file);setPreview({file,url,format,theme});
-  }).catch(()=>{if(active)setError('Could not create image. Text sharing is still available.');});
+  }).catch(()=>{if(active)setError('Could not create image. Close the preview and try again.');});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};
  },[result.date,result.difficulty,result.elapsedMs,result.streak,format,theme]);
  const ready=preview&&preview.format===format&&preview.theme===theme?preview:null;
