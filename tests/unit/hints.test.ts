@@ -1,8 +1,14 @@
 import {describe,it,expect} from 'vitest';
-import {contextualHints,nextContextHint} from '../../src/puzzles/hints';
+import {contextualHints,nextContextHint,hintWaitSeconds,HINT_COOLDOWN_MS} from '../../src/puzzles/hints';
 import {createDailyPuzzle} from '../../src/puzzles';
 
 describe('contextual coaching',()=>{
+ it('rounds cooldown up until the deadline and bounds clock rollback',()=>{
+  expect(hintWaitSeconds(1000+HINT_COOLDOWN_MS,1000)).toBe(30);
+  expect(hintWaitSeconds(31000,30999)).toBe(1);
+  expect(hintWaitSeconds(31000,31000)).toBe(0);
+  expect(hintWaitSeconds(31000,0)).toBe(30);
+ });
  it('identifies incorrect guesses without returning correct substitutions',()=>{
   const guesses=Object.freeze({X:'Z'});
   const hint=nextContextHint('X QMM','I ALL',guesses,[]);
