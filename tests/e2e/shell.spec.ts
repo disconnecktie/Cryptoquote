@@ -205,7 +205,7 @@ test('solved result can be copied without spoilers and survives reload',async({p
  await page.getByRole('button',{name:'Copy result',exact:true}).click();
  await expect(page.getByText('Result copied.',{exact:true})).toBeVisible();
  const copied=await page.evaluate(()=>navigator.clipboard.readText());
- expect(copied).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ expect(copied.replace(/\r\n/g,'\n')).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
  await page.reload();
  await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
 });
