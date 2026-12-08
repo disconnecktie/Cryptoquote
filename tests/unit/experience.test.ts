@@ -1,11 +1,13 @@
 import {describe,it,expect} from 'vitest';
-import {nextUnassigned,countdown,nextPuzzleTime} from '../../src/puzzles/experience';
+import {nextBlankOccurrence,countdown,nextPuzzleTime} from '../../src/puzzles/experience';
 describe('player experience',()=>{
- it('advances through only blank letters and wraps',()=>{
-  expect(nextUnassigned(['A','B','C','D'],'A',{A:'Z',B:'Y'})).toBe('C');
-  expect(nextUnassigned(['A','B','C'],'C',{C:'Z'})).toBe('A');
-  expect(nextUnassigned(['A','B'],'B',{A:'Y',B:'Z'})).toBeUndefined();
-  expect(nextUnassigned([],'',{})).toBeUndefined();
+ it('advances from the selected occurrence, skips filled letters and wraps',()=>{
+  expect(nextBlankOccurrence(['A','B','C','A','D'],3,{A:'Z',B:'Y'})).toBe(4);
+  expect(nextBlankOccurrence(['A','B','C','A','D'],3,{A:'Z',D:'Y'})).toBe(1);
+  expect(nextBlankOccurrence(['A','B','C'],2,{C:'Z'})).toBe(0);
+  expect(nextBlankOccurrence(['A','B'],1,{A:'Y',B:'Z'})).toBeUndefined();
+  expect(nextBlankOccurrence([],-1,{})).toBeUndefined();
+  expect(nextBlankOccurrence(['A','B'],-1,{A:'Y'})).toBe(1);
  });
  it('counts down to UTC midnight, rounds up and never becomes negative',()=>{
   const date='2027-01-31';
