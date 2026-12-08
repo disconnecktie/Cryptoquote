@@ -26,10 +26,16 @@ export function freshSession(daily:DailyPuzzle):SavedSession {
 function parseGuesses(v:unknown,hints:readonly Substitution[]):Guesses|null {
  if(!isObject(v))return null;
  const entries=Object.entries(v);
- if(entries.length>26||entries.some(([k,p])=>!isLetter(k)||!isLetter(p)||k===p))return null;
- if(new Set(entries.map(([,p])=>p)).size!==entries.length)return null;
- if(hints.some(h=>v[h.encrypted]!==h.plain))return null;
- return Object.fromEntries(entries);
+ if(entries.length>26)return null;
+ const guesses:Record<string,string>={};
+ const used=new Set<string>();
+ for(const [k,p] of entries){
+  if(!isLetter(k)||!isLetter(p)||k===p||used.has(p))return null;
+  guesses[k]=p;
+  used.add(p);
+ }
+ if(hints.some(h=>guesses[h.encrypted]!==h.plain))return null;
+ return guesses;
 }
 function parseHistory(v:unknown,hints:readonly Substitution[]):Guesses[]|null {
  if(!Array.isArray(v)||v.length>HISTORY_LIMIT)return null;
