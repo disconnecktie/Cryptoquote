@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { QUOTATIONS } from '../../src/data';
+import { ANNUAL_SCHEDULE } from '../../src/data/annual-catalog';
 import { dailySeed, generateDailyMapping, encrypt, invertMapping } from '../../src/engine';
 import { createDailyPuzzle, selectQuotation, utcDate, KEYWORDS } from '../../src/puzzles';
 
@@ -17,6 +18,7 @@ describe('daily schedule', () => {
     const first = Array.from({length:n}, (_, i) => selectQuotation(dateAt(i)).id);
     const second = Array.from({length:n}, (_, i) => selectQuotation(dateAt(i+n)).id);
     expect(new Set(first).size).toBe(n);
+    expect(first).toEqual(ANNUAL_SCHEDULE);
     expect(second).toEqual(first);
     expect(first[n-1]).not.toBe(second[0]);
     expect(selectQuotation(dateAt(-1)).id).toBe(first[n-1]);
@@ -63,8 +65,8 @@ describe('difficulty and attribution', () => {
     const daily = createDailyPuzzle(date);
     const quote = selectQuotation(date);
     expect(daily.check('')).toEqual({solved:false});
-    expect(daily.check(quote.text.slice(0,-1))).toEqual({solved:false});
-    expect(daily.check(quote.text)).toEqual({solved:true, attribution:{author:quote.author,sourceTitle:quote.sourceTitle,sourceUrl:quote.sourceUrl,sourceLocation:quote.sourceLocation}});
+    expect(daily.check(quote.text.replace(/[A-Za-z]/, c => c.toUpperCase() === 'A' ? 'B' : 'A'))).toEqual({solved:false});
+    expect(daily.check(quote.text)).toEqual({solved:true, attribution:{author:quote.displayAttribution ?? quote.author,sourceTitle:quote.sourceTitle,sourceUrl:quote.sourceUrl,sourceLocation:quote.sourceLocation}});
     expect(JSON.stringify(daily.puzzle)).not.toContain(quote.author);
   });
   it('rejects unknown difficulty', () => {
