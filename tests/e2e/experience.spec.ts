@@ -2,32 +2,41 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('cryptoquote:help:v1','seen'));
 });
-test('opt-in auto advance persists and does not advance on invalid input or clear',async({page})=>{
+test('standard advancement starts at the actual repeated occurrence and persists selection',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('cryptoquote:advance:v1','off'));
  await page.goto('/cryptoquote/');
  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
- const pref=page.getByRole('checkbox',{name:'Automatically advance to the next blank letter'});
- await expect(pref).not.toBeChecked();
- await pref.check();
+ await expect(page.getByRole('checkbox',{name:'Automatically advance to the next blank letter'})).toHaveCount(0);
  const quote=page.getByRole('group',{name:'Encrypted quotation'});
- const tile=quote.getByRole('button').first();
- const first=(await tile.getAttribute('aria-label'))!.match(/^Encrypted ([A-Z])/)![1]!;
+ const tiles=quote.getByRole('button');
+ const labels=await tiles.evaluateAll(els=>els.map(el=>el.getAttribute('aria-label')!.match(/^Encrypted ([A-Z])/)![1]!));
+ const index=labels.findIndex((c,i)=>i>0&&labels.indexOf(c)<i&&labels.slice(i+1).some(x=>x!==c));
+ expect(index).toBeGreaterThan(0);
+ const encrypted=labels[index]!;
+ const tile=tiles.nth(index);
  await tile.click();
- await page.keyboard.press(first);
+ await page.keyboard.press(encrypted);
+ await expect(tile).toBeFocused();
  await expect(tile).toHaveAttribute('aria-pressed','true');
- const plain=first==='A'?'B':'A';
+ const plain=encrypted==='A'?'B':'A';
  await page.keyboard.press(plain);
+ const next=labels.findIndex((c,i)=>i>index&&c!==encrypted);
+ const selected=tiles.nth(next);
+ await expect(selected).toBeFocused();
+ await expect(selected).toHaveClass(/cursor/);
  await expect(tile).toHaveAttribute('aria-pressed','false');
- const selected=quote.locator('button[aria-pressed=true]').first();
  const label=await selected.getAttribute('aria-label');
- expect(label).toMatch(/guess blank/);
  await page.getByRole('button',{name:'Clear',exact:true}).click();
+ await expect(selected).toHaveClass(/cursor/);
  await expect(selected).toHaveAttribute('aria-label',label!);
  await page.reload();
- await expect(pref).toBeChecked();
+ await expect(selected).toHaveClass(/cursor/);
  await expect(selected).toHaveAttribute('aria-label',label!);
- await pref.uncheck();
- await page.reload();
- await expect(pref).not.toBeChecked();
+ // A deliberately selected filled letter remains editable.
+ await tile.click();
+ await page.getByRole('button',{name:'Clear',exact:true}).click();
+ await expect(tile).toHaveClass(/cursor/);
+ await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess blank');
 });
 test('countdown after reveal and pause during confirmations',async({page})=>{
  await page.goto('/cryptoquote/');
