@@ -35,7 +35,7 @@ test('preview PNG dimensions, theme colors and download fallback',async({page})=
    })).toEqual([1080,height]);
    const pixel=await image.evaluate((img:HTMLImageElement)=>{
     const c=document.createElement('canvas');c.width=1;c.height=1;const ctx=c.getContext('2d')!;
-    ctx.drawImage(img,0,0);return Array.from(ctx.getImageData(0,0,1,1).data);
+    ctx.drawImage(img,0,0,1,1,0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data);
    });
    expect(pixel).toEqual(theme==='Dark'?[17,23,29,255]:theme==='Light'?[233,237,242,255]:[255,247,250,255]);
    await expect(dialog.getByRole('button',{name:'Share image',exact:true})).toHaveCount(0);
