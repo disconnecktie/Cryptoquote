@@ -44,9 +44,10 @@ export default function App(){
   }
   return <main className="shell" onKeyDown={key}>
     <header><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></header>
-    <section className="panel" aria-labelledby="puzzle-title">
+    <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
       <div className="puzzle-top"><div><h2 id="puzzle-title">Daily puzzle</h2><p>{daily.puzzle.date} · UTC</p></div><div className="levels" role="group" aria-label="Difficulty">{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={solved} onClick={()=>choose(level)}>{level}</button>)}</div></div>
-      <p id="instructions">Select an encrypted letter, then type its replacement or use the on-screen keyboard. Matching letters update together.</p>
+      <p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>
+      {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
       <div className="quotation" role="group" aria-label="Encrypted quotation">
         {daily.puzzle.ciphertext.split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className="word" key={i}>{[...word].map((c,j)=>{
           const encrypted=c.toUpperCase();if(!/^[A-Z]$/.test(encrypted))return <span className="punct" key={j}>{c}</span>;
@@ -57,10 +58,11 @@ export default function App(){
       <div className="actions"><button disabled={solved||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={solved||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={solved} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button></div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
       {solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty.</p></section>}
-      <div className="keyboard" role="group" aria-label="On-screen keyboard">{[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=><button key={c} disabled={!selected||solved} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}<button className="erase" disabled={!selected||solved} onClick={()=>enter('')}>Clear</button></div>
+      {!solved&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={!selected} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={!selected} onClick={()=>enter('')}>Clear</button></div></div>}
     </section>
-    <section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
+    <aside className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}
+    </aside></div>
     <footer>Development preview · Progress is not saved yet · New puzzles at midnight UTC (reload to refresh)</footer>
   </main>;
 }

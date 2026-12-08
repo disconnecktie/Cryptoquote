@@ -25,3 +25,11 @@ test('mobile layout and easy assistance',async({page})=>{
   await expect(page.getByRole('heading',{name:'Letter analysis'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test('compact layout at small and wide viewports',async({page})=>{
+  for(const width of [320,393,768,1366,1920]){
+    await page.setViewportSize({width,height:852});await page.goto('/cryptoquote/');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await expect(page.getByRole('group',{name:'On-screen keyboard'}).getByRole('button',{name:'Enter Q',exact:true})).toBeVisible();
+  }
+});
