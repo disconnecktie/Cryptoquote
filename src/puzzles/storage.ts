@@ -13,6 +13,9 @@ export interface SavedSession {
  readonly selected:string;
  readonly status:'ready'|'in_progress'|'solved'|'revealed';
  readonly elapsedMs:number;
+ /** Optional for compatibility with sessions written before v1.1.0. */
+ readonly hintCount?:number;
+ readonly hintAvailableAt?:number;
 }
 export type StoragePort=Pick<Storage,'getItem'|'setItem'>;
 export type LoadResult={session:SavedSession;warning:string};
@@ -57,7 +60,10 @@ export function decodeSession(raw:string,daily:DailyPuzzle):SavedSession|null {
   const solved=v.started&&answer!==null&&daily.check(answer).solved;
   const status=!v.started?'ready':solved?'solved':v.status==='revealed'?'revealed':'in_progress';
   if(v.status!==status)return null;
-  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
+  const validCounter=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
+  const hintCount=v.started&&p.difficulty==='easy'&&validCounter(v.hintCount)?v.hintCount:0;
+  const hintAvailableAt=hintCount>0&&validCounter(v.hintAvailableAt)?v.hintAvailableAt:0;
+  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
  } catch {return null;}
 }
 export function loadSession(daily:DailyPuzzle,storage:StoragePort):LoadResult {

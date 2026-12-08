@@ -163,3 +163,19 @@ footer nav button { font-size:inherit; }
 .achievement-preview {display:block;max-width:100%;max-height:48dvh;width:auto;height:auto;margin:14px auto;border:1px solid var(--panel-border);border-radius:6px;object-fit:contain;}
 .achievement-dialog button[aria-pressed=true] {background:var(--active);color:var(--active-text);border-color:var(--active-border);}
 .achievement-dialog .image-download {display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;background:var(--control);color:var(--text);border:1px solid var(--border);border-radius:6px;text-decoration:none;font-size:.82rem;}
+
+/* Contextual clues use a dashed outline distinct from selection and focus. */
+.hint-coach {display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;border:1px solid var(--panel-border);border-radius:8px;padding:10px;margin:10px 0 0;}
+.hint-coach>button:first-child {font-weight:650;color:var(--text);border-color:var(--accent);}
+.hint-message {flex:1 1 180px;min-width:0;font-size:.85rem;color:var(--muted);}
+.hint-message strong {color:var(--text);}
+.hint-message p {margin:4px 0 0;overflow-wrap:anywhere;}
+.hint-dismiss {min-width:44px;}
+.hint-word {outline:2px dashed var(--feedback);outline-offset:2px;border-radius:4px;}
+.tile.hint-letter {border:2px dashed var(--feedback);}
+.tile.hint-letter:focus-visible,.hint-word .tile:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+
+.hint-controls {display:grid;gap:4px;justify-items:start;}
+.hint-controls button {font-weight:650;border-color:var(--accent);min-width:136px;}
+.hint-controls small {color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums;}
+.hint-controls button:disabled {opacity:1;color:var(--muted);border-color:var(--border);}

@@ -6,14 +6,14 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 
 [Play today's Cryptoquote](https://telaryn.app/cryptoquote/)
 
-**Latest source release:** v1.0.3. Production updates are deployed separately through Telaryn.
+**Latest source release:** v1.1.0. Production updates are deployed separately through Telaryn.
 
 ![Cryptoquote — daily puzzles, free to play](public/social-card.png)
 
 ## Features
 
 - 365 curated historical quotations from 34 authors, with source links and a deterministic annual rotation.
-- Three difficulty modes: Easy (one solved letter, frequency analysis and common patterns), Medium (one solved letter), and Hard (no hints).
+- Three difficulty modes: Easy (one solved letter, frequency analysis, common patterns and contextual hints), Medium (one solved letter), and Hard (no hints).
 - Physical and on-screen keyboards, substitution tracking, undo/redo and reset.
 - Optional automatic advancement to the next unfilled letter.
 - Browser-local progress, active solving time, completion statistics and streaks; no account required.
@@ -21,6 +21,10 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 - Countdown to the next daily challenge after completing or revealing a puzzle. New puzzles arrive at midnight UTC.
 - Dark, Light and Kruszynko themes, first-visit help, and responsive desktop and mobile layouts.
 - Home-screen installation metadata and icons for supported browsers. Internet access is required; no offline service worker.
+
+## What's new in v1.1.0
+
+Easy mode includes an **I'm Stuck** coach that highlights useful letters or words and provides contextual deduction guidance. Repeated requests explore alternative clues before cycling; changing a guess clears the previous clue. The coach never assigns or reveals a solution letter, and requires no network calls. A visible 30-second cooldown prevents rapid requests; usage and the cooldown deadline persist with the daily session, including after reload or Reset. Local statistics show today's requests, lifetime requests and average requests per completed Easy solve. Previous sessions remain compatible; hint selection history is transient. The timer, scoring and achievement format are unchanged. Tracked in Telaryn TKT-134.
 
 ## What's new in v1.0.3
 

@@ -17,9 +17,11 @@ import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
 import { NextPuzzle } from './components/NextPuzzle';
 import { nextUnassigned, readAdvance, ADVANCE_KEY } from './puzzles/experience';
 import { PlayerHelp, firstVisit, rememberHelp } from './components/PlayerHelp';
+import { nextContextHint, HINT_COOLDOWN_MS, hintWaitSeconds } from './puzzles/hints';
+import type { ContextHint } from './puzzles/hints';
 const levels:Difficulty[]=['easy','medium','hard'];
 const descriptions:Record<Difficulty,string>={
-  easy:'One solved letter, letter frequency analysis, and common English patterns.',
+  easy:'One solved letter, letter frequency analysis, common English patterns, and contextual help.',
   medium:'One solved letter to help you get started.',
   hard:'No hints. Just you and the encrypted quotation.'
 };
@@ -39,6 +41,18 @@ export default function App(){
   const [selected,setSelected]=useState(restored.session.selected);
   const [storageWarning,setStorageWarning]=useState(restored.warning);
   const [message,setMessage]=useState('');
+  const [usage,setUsage]=useState(()=>({count:restored.session.hintCount??0,availableAt:restored.session.hintAvailableAt??0}));
+  const usageRef=useRef(usage);
+  const [hintNow,setHintNow]=useState(Date.now);
+  const waitSeconds=hintWaitSeconds(usage.availableAt,hintNow);
+  useEffect(()=>{
+    if(!waitSeconds)return;
+    const tick=()=>setHintNow(Date.now());
+    tick();
+    const interval=window.setInterval(tick,250);
+    return ()=>window.clearInterval(interval);
+  },[usage.availableAt,waitSeconds>0]);
+  const [coach,setCoach]=useState<{hint:ContextHint;guesses:PlayState['guesses'];seen:readonly string[]}|null>(null);
   const [started,setStarted]=useState(restored.session.started);
   const [pending,setPending]=useState<Difficulty|null>(null);
   const [revealed,setRevealed]=useState(restored.session.status==='revealed');
@@ -50,9 +64,23 @@ export default function App(){
   const finished=solved||revealed;
   const blocked=pending!==null||confirmReveal;
   const assistance=daily.assistance(play.difficulty);
+  const canCoach=started&&!finished&&!blocked&&!help&&play.difficulty==='easy';
+  const activeHint=canCoach&&coach?.guesses===play.guesses&&coach.hint.message?coach.hint:null;
+  function requestHint(){
+    const now=Date.now();
+    if(!canCoach||hintWaitSeconds(usageRef.current.availableAt,now)>0)return;
+    const seen=coach?.guesses===play.guesses?coach.seen:[];
+    const hint=nextContextHint(daily.puzzle.ciphertext,daily.reveal().text,play.guesses,seen);
+    setCoach({hint,guesses:play.guesses,seen:hint.kind==='fallback'?[]:[...seen,hint.id]});
+    const next={count:usageRef.current.count+1,availableAt:now+HINT_COOLDOWN_MS};
+    usageRef.current=next;
+    setUsage(next);setHintNow(now);
+    latest.current={...latest.current,hintCount:next.count,hintAvailableAt:next.availableAt};
+    persist(clock.read());
+  }
   const [history]=useState(()=>{try{return readHistory(window.localStorage,daily.puzzle.date);}catch{return [];}});
   const [showStats,setShowStats]=useState(false);
-  const snapshot:SavedSession={version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':revealed?'revealed':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs};
+  const snapshot:SavedSession={version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':revealed?'revealed':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs,hintCount:usage.count,hintAvailableAt:usage.availableAt};
   const latest=useRef(snapshot);
   function persist(ms:number){
     latest.current={...latest.current,elapsedMs:ms};
@@ -64,16 +92,16 @@ export default function App(){
   useEffect(()=>{
     latest.current={...snapshot,elapsedMs:clock.read()};
     persist(latest.current.elapsedMs);
-  },[daily,play,selected,started,solved,revealed]);
-  function update(next:PlayState){setPlay(next);setStarted(true);setMessage('');}
+  },[daily,play,selected,started,solved,revealed,usage]);
+  function update(next:PlayState){setCoach(null);setPlay(next);setStarted(true);setMessage('');}
   function enter(value:string){
     if(!started||blocked||finished||!selected)return;
     const outcome=assign(play,selected,value);
     setMessage(outcome.error);
-    if(outcome.state!==play){setPlay(outcome.state);setStarted(true);if(advance&&value)setSelected(nextUnassigned(letters,selected,outcome.state.guesses)??selected);}
+    if(outcome.state!==play){setCoach(null);setPlay(outcome.state);setStarted(true);if(advance&&value)setSelected(nextUnassigned(letters,selected,outcome.state.guesses)??selected);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,.advance-preference,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
+    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,.advance-preference,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle,.hint-coach')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -108,12 +136,13 @@ export default function App(){
       {confirmReveal&&<section className="difficulty-confirm reveal-confirm" aria-label="Confirm solution reveal"><h3>Reveal today's solution?</h3><p>This ends today's attempt permanently. It will not count as a solve, earn a streak, or qualify for a time record.</p><div className="actions"><button onClick={()=>setConfirmReveal(false)}>Cancel</button><button onClick={()=>{setRevealed(true);setConfirmReveal(false);setMessage('');}}>Reveal answer</button></div></section>}
       <div inert={blocked}>
       {!revealed&&<><label className="advance-preference"><input type="checkbox" checked={advance} onChange={e=>setAdvance(e.target.checked)}/> Automatically advance to the next blank letter</label><p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>
+      {play.difficulty==='easy'&&!finished&&<section className="hint-coach" aria-label="Contextual assistance"><div className="hint-controls"><button type="button" aria-label="I'm Stuck" aria-describedby="hint-availability" disabled={!canCoach||waitSeconds>0} onClick={requestHint}>{waitSeconds>0?'Next clue in '+waitSeconds+'s':"I'm Stuck"}</button><small id="hint-availability">{usage.count} requested today{waitSeconds>0?' · Wait '+waitSeconds+' seconds':' · Ready'}</small></div><div role="status" aria-live="polite" className="hint-message">{activeHint?<><strong>{activeHint.kind==='fallback'?'Try another approach':'Try this clue'}</strong><p>{activeHint.message}</p></>:<p>Get a clue based on your current guesses, without revealing the answer.</p>}</div>{activeHint&&<button type="button" className="hint-dismiss" onClick={()=>setCoach(current=>current?{...current,hint:{...current.hint,message:'',letters:[],wordIndex:undefined}}:null)} aria-label="Dismiss clue">×</button>}</section>}
       {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
       <div className="quotation" role="group" aria-label="Encrypted quotation">
-        {daily.puzzle.ciphertext.split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className="word" key={i}>{[...word].map((c,j)=>{
+        {daily.puzzle.ciphertext.split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className={'word'+(activeHint?.wordIndex===i?' hint-word':'')} key={i}>{[...word].map((c,j)=>{
           const encrypted=c.toUpperCase();if(!/^[A-Z]$/.test(encrypted))return <span className="punct" key={j}>{c}</span>;
           const locked=play.locked.some(h=>h.encrypted===encrypted);
-          return <button key={j} className={'tile'+(selected===encrypted?' selected':'')+(locked?' locked':'')} aria-label={'Encrypted '+encrypted+', guess '+(play.guesses[encrypted]??'blank')+(locked?', hint':'')} aria-pressed={selected===encrypted} onClick={()=>setSelected(encrypted)}><span className="guess">{play.guesses[encrypted]??'_'}</span><span className="encrypted">{encrypted}</span></button>;
+          return <button key={j} className={'tile'+(selected===encrypted?' selected':'')+(locked?' locked':'')+(activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?' hint-letter':'')} aria-label={'Encrypted '+encrypted+', guess '+(play.guesses[encrypted]??'blank')+(locked?', hint':'')} aria-description={activeHint?.wordIndex===i||activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?'Referenced by the current clue':undefined} aria-pressed={selected===encrypted} onClick={()=>setSelected(encrypted)}><span className="guess">{play.guesses[encrypted]??'_'}</span><span className="encrypted">{encrypted}</span></button>;
         })}</span>)}
       </div>
       <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
