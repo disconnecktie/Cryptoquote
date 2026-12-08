@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ALPHABET } from './engine';
 import { createDailyPuzzle } from './puzzles';
@@ -6,8 +6,14 @@ import type { Difficulty } from './puzzles';
 import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from './puzzles/play';
 import type { PlayState } from './puzzles/play';
 
+import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
 const levels:Difficulty[]=['easy','medium','hard'];
 export default function App(){
+  const [theme,setTheme]=useState(readTheme);
+  useEffect(()=>{
+    document.documentElement.dataset.cryptoquoteTheme=theme;
+    try { localStorage.setItem(THEME_KEY,theme); } catch { /* preference remains in memory */ }
+  },[theme]);
   const [daily]=useState(()=>createDailyPuzzle());
   const [play,setPlay]=useState(()=>newPlay('hard',daily.assistance('hard').preSolved));
   const [selected,setSelected]=useState('');
@@ -26,7 +32,7 @@ export default function App(){
     if(outcome.state!==play){setPlay(outcome.state);setStarted(true);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(event.altKey||event.ctrlKey||event.metaKey||solved||!selected)return;
+    if((event.target as HTMLElement).closest('.theme-picker')||event.altKey||event.ctrlKey||event.metaKey||solved||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -43,7 +49,7 @@ export default function App(){
     setMessage('Difficulty reduced. Nonconflicting guesses retained; completion uses the easiest mode.');
   }
   return <main className="shell" onKeyDown={key}>
-    <header><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></header>
+    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><ThemePicker theme={theme} onChange={setTheme}/></header>
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
       <div className="puzzle-top"><div><h2 id="puzzle-title">Daily puzzle</h2><p>{daily.puzzle.date} · UTC</p></div><div className="levels" role="group" aria-label="Difficulty">{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={solved} onClick={()=>choose(level)}>{level}</button>)}</div></div>
       <p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>

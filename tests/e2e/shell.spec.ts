@@ -50,3 +50,21 @@ test('difficulty has exactly one selected button after selection and reload', as
   await expect(selected).toHaveText('hard');
   await expect(levels.getByRole('button',{name:'easy',exact:true})).toHaveAttribute('aria-pressed','false');
 });
+
+test('themes switch, persist independently, and preserve puzzle state',async({page})=>{
+ await page.goto('/cryptoquote/');
+ const group=page.getByRole('group',{name:'Color theme'});
+ const quote=page.getByRole('group',{name:'Encrypted quotation'});
+ const before=await quote.innerText();
+ for(const theme of ['Light','Kruszynko','Dark']){
+   await group.getByRole('button',{name:theme+' theme',exact:true}).click();
+   await expect(page.locator('html')).toHaveAttribute('data-cryptoquote-theme',theme.toLowerCase());
+   await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
+   await expect(quote).toHaveText(before);
+ }
+ await group.getByRole('button',{name:'Kruszynko theme'}).click();
+ await page.reload();
+ await expect(page.locator('html')).toHaveAttribute('data-cryptoquote-theme','kruszynko');
+ await expect(group.getByRole('button',{name:'Kruszynko theme'})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('group',{name:'Difficulty'}).locator('[aria-pressed="true"]')).toHaveText('hard');
+});
