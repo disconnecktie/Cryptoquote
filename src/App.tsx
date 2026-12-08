@@ -5,6 +5,7 @@ import { createDailyPuzzle } from './puzzles';
 import type { Difficulty } from './puzzles';
 import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from './puzzles/play';
 import type { PlayState } from './puzzles/play';
+import {freshSession,loadSession,saveSession} from './puzzles/storage';
 
 import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
 const levels:Difficulty[]=['easy','medium','hard'];
@@ -20,16 +21,25 @@ export default function App(){
     try { localStorage.setItem(THEME_KEY,theme); } catch { /* preference remains in memory */ }
   },[theme]);
   const [daily]=useState(()=>createDailyPuzzle());
-  const [play,setPlay]=useState(()=>newPlay('hard',daily.assistance('hard').preSolved));
-  const [selected,setSelected]=useState('');
+  const [restored]=useState(()=>{try{return loadSession(daily,window.localStorage);}catch{return {session:freshSession(daily),warning:'Local storage is unavailable. Progress may not survive a reload.'};}});
+  const [play,setPlay]=useState(restored.session.play);
+  const [selected,setSelected]=useState(restored.session.selected);
+  const [storageWarning,setStorageWarning]=useState(restored.warning);
   const [message,setMessage]=useState('');
-  const [started,setStarted]=useState(false);
+  const [started,setStarted]=useState(restored.session.started);
   const [pending,setPending]=useState<Difficulty|null>(null);
   const letters=[...new Set(daily.puzzle.ciphertext.toUpperCase().match(/[A-Z]/g)??[])];
   const answer=candidate(daily.puzzle.ciphertext,play.guesses);
   const result=answer===null?{solved:false as const}:daily.check(answer);
   const solved=result.solved;
   const assistance=daily.assistance(play.difficulty);
+  useEffect(()=>{
+    let ok=false;
+    try {
+      ok=saveSession(daily,window.localStorage,{version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs});
+    } catch { /* storage getter may throw */ }
+    if(!ok)setStorageWarning('Local storage is unavailable. Progress may not survive a reload.');
+  },[daily,play,selected,started,solved,restored]);
   function update(next:PlayState){setPlay(next);setStarted(true);setMessage('');}
   function enter(value:string){
     if(!started||pending||solved||!selected)return;
@@ -61,12 +71,13 @@ export default function App(){
   }
   return <main className="shell" onKeyDown={key}>
     <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><ThemePicker theme={theme} onChange={setTheme}/></header>
+    {storageWarning&&<p className="storage-warning" role="status">{storageWarning}</p>}
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
       <div className="puzzle-top"><div><h2 id="puzzle-title">Daily puzzle</h2><p>{daily.puzzle.date} · UTC</p></div><div className="levels" role="group" aria-label="Difficulty">{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={solved||pending!==null||(started&&levels.indexOf(level)>levels.indexOf(play.difficulty))} onClick={()=>choose(level)}>{level}</button>)}</div></div>
       <p className="difficulty-description">{descriptions[play.difficulty]}</p>
       <p className="difficulty-lock">{started?'Difficulty locked. You may only switch to an easier mode.':'Choose your difficulty before starting. You can reduce it later, but cannot increase it.'}</p>
       {!started?<div className="start-panel"><h3>Ready for today's challenge?</h3><p>The quotation and any hints will appear when you start.</p><button className="primary-action" onClick={()=>{setPlay(newPlay(play.difficulty,daily.assistance(play.difficulty).preSolved));setStarted(true);}}>Start puzzle</button></div>:<>
-      {pending&&<section className="difficulty-confirm" aria-label="Confirm difficulty reduction"><h3>Reduce difficulty to {pending}?</h3><p>Additional assistance will be revealed. Compatible guesses will be retained. Completion counts toward {pending} difficulty, and this change cannot be reversed during this session.</p><div className="actions"><button onClick={()=>setPending(null)}>Cancel</button><button className="primary-action" onClick={confirmDifficulty}>Switch to {pending}</button></div></section>}
+      {pending&&<section className="difficulty-confirm" aria-label="Confirm difficulty reduction"><h3>Reduce difficulty to {pending}?</h3><p>Additional assistance will be revealed. Compatible guesses will be retained. Completion counts toward {pending} difficulty, and this change cannot be reversed for today's saved puzzle.</p><div className="actions"><button onClick={()=>setPending(null)}>Cancel</button><button className="primary-action" onClick={confirmDifficulty}>Switch to {pending}</button></div></section>}
       <div inert={pending!==null}>
       <p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>
       {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
@@ -86,6 +97,6 @@ export default function App(){
     {started&&<aside inert={pending!==null} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}
     </aside>}</div>
-    <footer>Development preview · Progress is not saved yet · New puzzles at midnight UTC (reload to refresh)</footer>
+    <footer>Development preview · Progress saved on this browser when storage is available · New puzzles at midnight UTC (reload to refresh)</footer>
   </main>;
 }

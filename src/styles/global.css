@@ -111,3 +111,5 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .primary-action { background:var(--active); color:var(--active-text); border-color:var(--active-border); font-weight:700; padding-inline:18px; }
 .difficulty-confirm { border:1px solid var(--active-border); border-radius:8px; padding:16px; margin:12px 0; }
 .difficulty-confirm h3 { text-transform:none; }
+
+.storage-warning { color:var(--feedback); font-size:.85rem; margin:8px 0 12px; }
