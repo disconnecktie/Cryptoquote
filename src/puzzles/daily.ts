@@ -32,6 +32,7 @@ export interface Attribution {
 export interface DailyPuzzle {
   readonly puzzle: PublicPuzzle;
   assistance(difficulty: Difficulty): DifficultyAssistance;
+  reveal(): {text:string; attribution:Attribution};
   check(candidate: string): { solved: false } | { solved: true; attribution: Attribution };
 }
 
@@ -102,6 +103,7 @@ export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
         patterns: difficulty === 'easy' ? PATTERNS : Object.freeze([]),
       });
     },
+    reveal(){return {text:quote.text,attribution};},
     check(candidate: string): { solved: false } | { solved: true; attribution: Attribution } {
       return isCorrectSolution(ciphertext, candidate, mapping) ? { solved: true, attribution } : { solved: false };
     },

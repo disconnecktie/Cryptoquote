@@ -1,3 +1,4 @@
+import {createDailyPuzzle} from '../../src/puzzles/daily';
 import {test,expect} from '@playwright/test';
 test('built daily game loads and supports keyboard and touch controls',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -165,4 +166,75 @@ test('timer pauses on blur and resumes on focus',async({page})=>{
  await expect(elapsed).toHaveText(paused!);
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await expect.poll(async()=>await elapsed.textContent()).not.toBe(paused);
+});
+
+test('reveal requires confirmation and permanently ends the daily attempt',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(page.getByRole('group',{name:'Encrypted quotation'})).toBeVisible();
+ await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
+ await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Solution revealed'})).toBeVisible();
+ await expect(page.getByRole('group',{name:'On-screen keyboard'})).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('region',{name:'Solution revealed'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Statistics',exact:true}).click();
+ await expect(page.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
+ await expect(page.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
+});
+
+test('solved result can be copied without spoilers and survives reload',async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await page.goto('/cryptoquote/');
+ const daily=createDailyPuzzle();
+ const cipher=daily.puzzle.ciphertext.toUpperCase(),plain=daily.reveal().text.toUpperCase();
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ const used=new Set<string>();
+ for(let i=0;i<cipher.length;i++){
+  const c=cipher[i]!,p=plain[i]!;
+  if(!/^[A-Z]$/.test(c)||used.has(c))continue;
+  used.add(c);
+  await page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button',{name:'Encrypted '+c+', guess blank',exact:true}).first().click();
+  await page.keyboard.press(p);
+ }
+ await expect(page.getByRole('region',{name:'Puzzle completed'})).toBeVisible();
+ await page.getByRole('button',{name:'Copy result',exact:true}).click();
+ await expect(page.getByText('Result copied.',{exact:true})).toBeVisible();
+ const copied=await page.evaluate(()=>navigator.clipboard.readText());
+ expect(copied.replace(/\r\n/g,'\n')).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
+});
+
+test('native share receives only the spoiler-free result and cancellation is harmless',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async(data:ShareData)=>{
+   sessionStorage.setItem('test-share-payload',JSON.stringify(data));
+   throw new DOMException('Cancelled','AbortError');
+  }});
+ });
+ await page.goto('/cryptoquote/');
+ const daily=createDailyPuzzle();
+ const cipher=daily.puzzle.ciphertext.toUpperCase(),plain=daily.reveal().text.toUpperCase();
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ const used=new Set<string>();
+ for(let i=0;i<cipher.length;i++){
+  const c=cipher[i]!,p=plain[i]!;
+  if(!/^[A-Z]$/.test(c)||used.has(c))continue;
+  used.add(c);
+  await page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button',{name:'Encrypted '+c+', guess blank',exact:true}).first().click();
+  await page.keyboard.press(p);
+ }
+ await page.getByRole('button',{name:'Share result',exact:true}).click();
+ const payload=JSON.parse((await page.evaluate(()=>sessionStorage.getItem('test-share-payload')))!);
+ expect(Object.keys(payload)).toEqual(['text']);
+ expect(payload.text).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ await expect(page.getByRole('button',{name:'Share result',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
+ await expect(page.getByText('Sharing unavailable.',{exact:false})).toHaveCount(0);
 });
