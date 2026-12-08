@@ -102,3 +102,12 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .theme-picker button[aria-pressed=true] { background:var(--active); color:var(--active-text); border-color:var(--active-border); }
 .theme-picker svg { width:20px; height:20px; }
 .theme-picker button:focus-visible { outline:2px dashed var(--text); outline-offset:3px; }
+
+.difficulty-description { color:var(--text); font-size:.9rem; margin:12px 0 4px; }
+.difficulty-lock { color:var(--muted); font-size:.78rem; margin:0 0 12px; }
+.start-panel { padding:clamp(20px,5vw,48px) 12px; text-align:center; border-top:1px solid var(--panel-border); }
+.start-panel h3,.difficulty-confirm h3 { margin:0 0 8px; font-size:1.1rem; }
+.start-panel p,.difficulty-confirm p { color:var(--muted); font-size:.9rem; }
+.primary-action { background:var(--active); color:var(--active-text); border-color:var(--active-border); font-weight:700; padding-inline:18px; }
+.difficulty-confirm { border:1px solid var(--active-border); border-radius:8px; padding:16px; margin:12px 0; }
+.difficulty-confirm h3 { text-transform:none; }

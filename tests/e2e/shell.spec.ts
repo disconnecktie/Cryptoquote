@@ -4,6 +4,7 @@ test('built daily game loads and supports keyboard and touch controls',async({pa
   await page.goto('/cryptoquote/');
   await expect(page.getByRole('heading',{name:'Cryptoquote',exact:true})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Daily puzzle'})).toBeVisible();
+  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
   const tile=page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button').first();
   const label=await tile.getAttribute('aria-label');
   const encrypted=label?.match(/^Encrypted ([A-Z]), guess blank$/)?.[1];
@@ -22,6 +23,7 @@ test('built daily game loads and supports keyboard and touch controls',async({pa
 test('mobile layout and easy assistance',async({page})=>{
   await page.setViewportSize({width:375,height:667});await page.goto('/cryptoquote/');
   await page.getByRole('button',{name:'easy',exact:true}).click();
+  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Letter analysis'})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -29,6 +31,7 @@ test('mobile layout and easy assistance',async({page})=>{
 test('compact layout at small and wide viewports',async({page})=>{
   for(const width of [320,393,768,1366,1920]){
     await page.setViewportSize({width,height:852});await page.goto('/cryptoquote/');
+    await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.getByRole('group',{name:'On-screen keyboard'}).getByRole('button',{name:'Enter Q',exact:true})).toBeVisible();
   }
@@ -54,6 +57,7 @@ test('difficulty has exactly one selected button after selection and reload', as
 test('themes switch, persist independently, and preserve puzzle state',async({page})=>{
  await page.goto('/cryptoquote/');
  const group=page.getByRole('group',{name:'Color theme'});
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
  const quote=page.getByRole('group',{name:'Encrypted quotation'});
  const before=await quote.innerText();
  for(const theme of ['Light','Kruszynko','Dark']){
@@ -67,4 +71,28 @@ test('themes switch, persist independently, and preserve puzzle state',async({pa
  await expect(page.locator('html')).toHaveAttribute('data-cryptoquote-theme','kruszynko');
  await expect(group.getByRole('button',{name:'Kruszynko theme'})).toHaveAttribute('aria-pressed','true');
  await expect(page.getByRole('group',{name:'Difficulty'}).locator('[aria-pressed="true"]')).toHaveText('hard');
+});
+
+test('assistance stays hidden until start and difficulty reductions require confirmation',async({page})=>{
+ await page.goto('/cryptoquote/');
+ const levels=page.getByRole('group',{name:'Difficulty'});
+ const easy=levels.getByRole('button',{name:'easy',exact:true});
+ const hard=levels.getByRole('button',{name:'hard',exact:true});
+ await easy.click();
+ await expect(page.getByRole('heading',{name:'Letter analysis'})).toHaveCount(0);
+ await expect(page.getByRole('group',{name:'Encrypted quotation'})).toHaveCount(0);
+ await hard.click();
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await easy.click();
+ await expect(page.getByRole('region',{name:'Confirm difficulty reduction'})).toBeVisible();
+ await page.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(hard).toHaveAttribute('aria-pressed','true');
+ await easy.click();
+ await page.getByRole('button',{name:'Switch to easy',exact:true}).click();
+ await expect(hard).toBeDisabled();
+ await expect(easy).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('heading',{name:'Letter analysis'})).toBeVisible();
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await expect(hard).toBeDisabled();
+ await expect(easy).toHaveAttribute('aria-pressed','true');
 });
