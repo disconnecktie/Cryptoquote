@@ -1,9 +1,10 @@
 import { QUOTATIONS, DATASET_VERSION } from '../data';
 import type { Quotation } from '../data';
+import { ANNUAL_SCHEDULE, ANNUAL_SCHEDULE_VERSION } from '../data/annual-catalog';
 import { ALPHABET, dailySeed, generateDailyMapping, encrypt, isCorrectSolution, invertMapping } from '../engine';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export const SCHEDULE_VERSION = 'preview-schedule-v1';
+export const SCHEDULE_VERSION = ANNUAL_SCHEDULE_VERSION;
 export const KEYWORD_POOL_VERSION = 'keywords-v1';
 export const KEYWORDS = Object.freeze(['CIPHER', 'ENIGMA', 'PUZZLE', 'LOGIC', 'RIDDLE', 'KNOWLEDGE', 'COMPASS', 'HORIZON', 'JOURNEY', 'ORCHARD', 'LANTERN', 'MOSAIC', 'BRIDGE', 'WISDOM', 'QUARTZ', 'FALCON']);
 const DAY_MS = 86400000;
@@ -63,6 +64,10 @@ export function selectQuotation(date: string, catalog: readonly Quotation[] = QU
   const day = dayIndex(date);
   if (!catalog.length) throw new RangeError('Quotation catalog is empty');
   if (new Set(catalog.map(q => q.id)).size !== catalog.length) throw new RangeError('Duplicate quotation IDs');
+  const byId = new Map(catalog.map(q => [q.id, q]));
+  if (catalog.length === ANNUAL_SCHEDULE.length && ANNUAL_SCHEDULE.every(id => byId.has(id))) {
+    return byId.get(ANNUAL_SCHEDULE[mod(day, ANNUAL_SCHEDULE.length)]!)!;
+  }
   const order = [...catalog].sort((a, b) => {
     const diff = hash(SCHEDULE_VERSION + ':' + a.id) - hash(SCHEDULE_VERSION + ':' + b.id);
     return diff || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -80,7 +85,7 @@ function frequencies(text: string): readonly { letter: string; count: number }[]
   return Object.freeze([...counts].map(([letter, count]) => Object.freeze({ letter, count })).sort((a, b) => b.count - a.count || (a.letter < b.letter ? -1 : 1)));
 }
 
-/** Preview only until a reviewed release catalog and schedule are frozen. */
+/** Versioned annual schedule; dates outside the first year wrap around. */
 export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
   const quote = selectQuotation(date);
   const seed = dailySeed(date, quote.id);
@@ -92,7 +97,7 @@ export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
   const hintLetter = frequency[hash(seed + ':hint') % frequency.length]!.letter;
   const inverse = invertMapping(mapping);
   const hint = Object.freeze({ encrypted: hintLetter, plain: inverse[hintLetter]! });
-  const attribution = Object.freeze({ author: quote.author, sourceTitle: quote.sourceTitle, sourceUrl: quote.sourceUrl, sourceLocation: quote.sourceLocation });
+  const attribution = Object.freeze({ author: quote.displayAttribution ?? quote.author, sourceTitle: quote.sourceTitle, sourceUrl: quote.sourceUrl, sourceLocation: quote.sourceLocation });
   return Object.freeze({
     puzzle,
     assistance(difficulty: Difficulty): DifficultyAssistance {

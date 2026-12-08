@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { QUOTATIONS, DATASET_VERSION, validateQuotations } from '../../src/data';
-const sample = QUOTATIONS[0]!;
+import { QUOTATIONS as PREVIEW } from '../../src/data/quotes';
+const sample = PREVIEW[0]!;
 describe('quotation dataset', () => {
-  it('validates the preview catalog structurally', () => {
-    expect(DATASET_VERSION).toBe('preview-1');
-    expect(QUOTATIONS.length).toBeGreaterThan(0);
+  it('validates the active annual catalog structurally', () => {
+    expect(DATASET_VERSION).toBe('annual-review-1');
+    expect(QUOTATIONS).toHaveLength(365);
     expect(validateQuotations(QUOTATIONS)).toEqual([]);
   });
   it('rejects duplicate IDs and punctuation-only variants', () => {
