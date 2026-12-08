@@ -1,5 +1,10 @@
 import type {Guesses} from './play';
 
+export const HINT_COOLDOWN_MS=30_000;
+export function hintWaitSeconds(availableAt:number,now:number):number{
+  return Math.min(HINT_COOLDOWN_MS/1000,Math.max(0,Math.ceil((availableAt-now)/1000)));
+}
+
 export interface ContextHint {
   readonly id:string;
   readonly kind:'reconsider'|'single'|'contraction'|'double'|'pattern'|'partial'|'frequency'|'fallback';
