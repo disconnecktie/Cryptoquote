@@ -6,7 +6,7 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 
 [Play today's Cryptoquote](https://telaryn.app/cryptoquote/)
 
-**Latest source release:** v1.1.0. Production updates are deployed separately through Telaryn.
+**Latest source release:** v1.1.1. Production updates are deployed separately through Telaryn.
 
 ![Cryptoquote — daily puzzles, free to play](public/social-card.png)
 
@@ -22,9 +22,13 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 - Dark, Light and Kruszynko themes, first-visit help, and responsive desktop and mobile layouts.
 - Home-screen installation metadata and icons for supported browsers. Internet access is required; no offline service worker.
 
+## What's new in v1.1.1
+
+Contextual clues now prioritize nearly completed words and skip resolved double letters, repeated-letter patterns and apostrophe endings. Previously delivered clues remain recorded across guesses, Reset and reload, so the coach prefers new relevant guidance until the available clues are exhausted. Existing cooldown and usage statistics are unchanged. Tracked in Telaryn TKT-134.
+
 ## What's new in v1.1.0
 
-Easy mode includes an **I'm Stuck** coach that highlights useful letters or words and provides contextual deduction guidance. Repeated requests explore alternative clues before cycling; changing a guess clears the previous clue. The coach never assigns or reveals a solution letter, and requires no network calls. A visible 30-second cooldown prevents rapid requests; usage and the cooldown deadline persist with the daily session, including after reload or Reset. Local statistics show today's requests, lifetime requests and average requests per completed Easy solve. Previous sessions remain compatible; hint selection history is transient. The timer, scoring and achievement format are unchanged. Tracked in Telaryn TKT-134.
+Easy mode includes an **I'm Stuck** coach that highlights useful letters or words and provides contextual deduction guidance. Repeated requests explore alternative clues before cycling; changing a guess clears the previous clue. The coach never assigns or reveals a solution letter, and requires no network calls. A visible 30-second cooldown prevents rapid requests; usage and the cooldown deadline persist with the daily session, including after reload or Reset. Local statistics show today's requests, lifetime requests and average requests per completed Easy solve. Previous sessions remain compatible; v1.1.1 retains clue selection history in the daily session. The timer, scoring and achievement format are unchanged. Tracked in Telaryn TKT-134.
 
 ## What's new in v1.0.3
 
