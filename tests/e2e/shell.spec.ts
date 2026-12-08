@@ -1,5 +1,8 @@
 import {createDailyPuzzle} from '../../src/puzzles/daily';
 import {test,expect} from '@playwright/test';
+test.beforeEach(async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('cryptoquote:help:v1','seen'));
+});
 test('built daily game loads and supports keyboard and touch controls',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/cryptoquote/');
@@ -237,4 +240,22 @@ test('native share receives only the spoiler-free result and cancellation is har
  await expect(page.getByRole('button',{name:'Share result',exact:true})).toBeEnabled();
  await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
  await expect(page.getByText('Sharing unavailable.',{exact:false})).toHaveCount(0);
+});
+
+test('first visit help persists, can be reopened and about links home',async({page})=>{
+  await page.goto('/cryptoquote/');
+  await page.evaluate(()=>localStorage.removeItem('cryptoquote:help:v1'));
+  // The init script above is used only for the existing gameplay tests.
+  await page.getByRole('button',{name:'How to Play',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'How to Play'});
+  await expect(dialog).toBeVisible();
+  await page.getByRole('button',{name:"Let's Play",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('cryptoquote:help:v1'))).toBe('seen');
+  await page.getByRole('button',{name:'How to Play',exact:true}).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'How to Play',exact:true})).toBeFocused();
+  await page.getByRole('button',{name:'About',exact:true}).click();
+  await expect(page.getByRole('dialog',{name:'About Cryptoquote'}).getByRole('link',{name:'Explore Telaryn'})).toHaveAttribute('href','/');
 });
