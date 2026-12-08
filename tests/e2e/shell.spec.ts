@@ -59,12 +59,12 @@ test('themes switch, persist independently, and preserve puzzle state',async({pa
  const group=page.getByRole('group',{name:'Color theme'});
  await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
  const quote=page.getByRole('group',{name:'Encrypted quotation'});
- const before=await quote.innerText();
+ const before=await quote.textContent();
  for(const theme of ['Light','Kruszynko','Dark']){
    await group.getByRole('button',{name:theme+' theme',exact:true}).click();
    await expect(page.locator('html')).toHaveAttribute('data-cryptoquote-theme',theme.toLowerCase());
    await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
-   await expect(quote).toHaveText(before);
+   expect(await quote.textContent()).toBe(before);
  }
  await group.getByRole('button',{name:'Kruszynko theme'}).click();
  await page.reload();
