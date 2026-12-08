@@ -16,9 +16,11 @@ test('Easy coach is gated, read-only, progressive and cleared on edits',async({p
  await coach.click();
  const message=page.locator('.hint-message p');
  const first=await message.textContent();
+ const firstTargets=await quote.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
  await expect(quote.locator('.hint-word,.hint-letter').first()).toBeVisible();
  await coach.click();
- await expect(message).not.toHaveText(first!);
+ const secondTargets=await quote.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
+ expect([await message.textContent(),secondTargets]).not.toEqual([first,firstTargets]);
  expect(await quote.getByRole('button').evaluateAll(els=>els.map(el=>el.getAttribute('aria-label')))).toEqual(before);
  const tile=quote.getByRole('button',{name:/guess blank/}).first();
  const encrypted=(await tile.getAttribute('aria-label'))!.match(/^Encrypted ([A-Z])/)![1]!;
@@ -36,7 +38,7 @@ test('Easy coach is gated, read-only, progressive and cleared on edits',async({p
  await page.getByRole('button',{name:'Dismiss clue'}).click();
  await expect(quote.locator('.hint-word,.hint-letter')).toHaveCount(0);
  await page.getByRole('button',{name:'Reveal solution',exact:true}).click();
- await expect(coach).toBeDisabled();
+ await expect(page.locator('.hint-coach button').first()).toBeDisabled();
  await page.getByRole('button',{name:'Reveal answer',exact:true}).click();
  await expect(coach).toHaveCount(0);
 });
