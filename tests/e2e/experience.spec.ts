@@ -67,5 +67,5 @@ test('built assets, manifest scope and version are correct',async({page,request}
  }
  expect((await request.get('/cryptoquote/favicon.svg')).ok()).toBe(true);
  await page.getByRole('button',{name:'About',exact:true}).click();
- await expect(page.getByRole('dialog').getByText('Version 1.0.1',{exact:true})).toBeVisible();
+ await expect(page.getByRole('dialog').getByText('Version 1.0.2',{exact:true})).toBeVisible();
 });
