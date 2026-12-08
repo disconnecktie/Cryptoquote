@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react';
+import {APP_VERSION} from '../appInfo';
 
 export const HELP_KEY='cryptoquote:help:v1';
 export function firstVisit(){
@@ -28,9 +29,11 @@ export function PlayerHelp({kind,onClose}:{kind:'help'|'about';onClose:()=>void}
       <h3>Difficulty</h3>
       <dl><dt>Easy</dt><dd>One solved letter, frequency analysis and common English patterns.</dd><dt>Medium</dt><dd>One solved letter.</dd><dt>Hard</dt><dd>No hints.</dd></dl>
       <p>You can reduce difficulty after starting, but cannot increase it. Revealing the answer ends today's attempt without a solve.</p>
+      <p>Enable automatic advancement to move to the next unfilled letter after a valid guess. You can turn it off at any time.</p>
       <p>A new puzzle arrives at midnight UTC. Reload for the new puzzle. Progress and statistics stay in this browser when storage is available.</p>
     </>:<>
       <p>One quotation, a new challenge every day. Cryptoquote is a free daily substitution puzzle with 365 curated historical quotations and source links.</p>
+      <p>Version {APP_VERSION}</p>
       <p>No account is required. Your puzzle progress and preferences are saved in your browser when available.</p>
       <p>Developed independently using Telaryn's AI-assisted project management workflow.</p>
       <p><a href="/">Explore Telaryn</a></p>
