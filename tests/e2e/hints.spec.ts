@@ -5,6 +5,7 @@ test.beforeEach(async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('cryptoquote:help:v1','seen'));
 });
 test('Easy coach is gated, read-only, progressive and cleared on edits',async({page})=>{
+ await page.clock.install();
  await page.goto('/cryptoquote/');
  const coach=page.getByRole('button',{name:"I'm Stuck",exact:true});
  await page.getByRole('button',{name:'easy',exact:true}).click();
@@ -18,6 +19,10 @@ test('Easy coach is gated, read-only, progressive and cleared on edits',async({p
  const first=await message.textContent();
  const firstTargets=await quote.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
  await expect(quote.locator('.hint-word,.hint-letter').first()).toBeVisible();
+ await expect(coach).toBeDisabled();
+ await expect(coach).toHaveText(/Next clue in \d+s/);
+ await page.clock.fastForward(30_000);
+ await expect(coach).toBeEnabled();
  await coach.click();
  const secondTargets=await quote.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
  expect([await message.textContent(),secondTargets]).not.toEqual([first,firstTargets]);
@@ -33,6 +38,8 @@ test('Easy coach is gated, read-only, progressive and cleared on edits',async({p
  await tile.click();
  await page.keyboard.press(wrong);
  await expect(quote.locator('.hint-word,.hint-letter')).toHaveCount(0);
+ await expect(coach).toBeDisabled();
+ await page.clock.fastForward(30_000);
  await coach.click();
  await expect(message).toContainText('Reconsider your guess for encrypted '+encrypted);
  await page.getByRole('button',{name:'Dismiss clue'}).click();
@@ -54,4 +61,26 @@ test('coach is unavailable in Hard and Medium, and available after reducing to E
  await page.getByRole('button',{name:'easy',exact:true}).click();
  await page.getByRole('button',{name:'Switch to easy',exact:true}).click();
  await expect(coach).toBeVisible();
+});
+
+test('cooldown and request counts survive reload and Reset, and update statistics',async({page})=>{
+ await page.clock.install();
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'easy',exact:true}).click();
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ const coach=page.getByRole('button',{name:"I'm Stuck",exact:true});
+ await coach.click();
+ await expect(coach).toBeDisabled();
+ await expect(page.locator('#hint-availability')).toContainText('1 requested today');
+ await page.reload();
+ await expect(coach).toBeDisabled();
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await expect(coach).toBeDisabled();
+ await expect(page.locator('#hint-availability')).toContainText('1 requested today');
+ await page.getByRole('button',{name:'Statistics',exact:true}).click();
+ await expect(page.getByText('Contextual hints requested today: 1 · All-time: 1')).toBeVisible();
+ await page.clock.fastForward(30_000);
+ await expect(coach).toBeEnabled();
+ await coach.click();
+ await expect(page.getByText('Contextual hints requested today: 2 · All-time: 2')).toBeVisible();
 });
