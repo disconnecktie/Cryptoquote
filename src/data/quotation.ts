@@ -2,6 +2,7 @@ export interface Quotation {
   readonly id: string;
   readonly text: string;
   readonly author: string;
+  readonly displayAttribution?: string;
   readonly sourceTitle: string;
   readonly sourceUrl: string;
   readonly sourceLocation: string;
