@@ -28,7 +28,7 @@ export function PlayerHelp({kind,onClose}:{kind:'help'|'about';onClose:()=>void}
       <ol><li>Choose a difficulty, then select Start puzzle.</li><li>Select an encrypted letter and type your guess or use the on-screen keyboard. Matching letters update together.</li><li>Each encrypted letter maps to exactly one original letter. Spaces and punctuation are unchanged.</li><li>Use Undo, Redo, or Clear to revise guesses. Complete the quotation to discover its author and source.</li></ol>
       <h3>Difficulty</h3>
       <dl><dt>Easy</dt><dd>One solved letter, frequency analysis, common English patterns and the I'm Stuck contextual coach.</dd><dt>Medium</dt><dd>One solved letter.</dd><dt>Hard</dt><dd>No hints.</dd></dl>
-      <p>In Easy mode, select I'm Stuck for guidance based on your current guesses. Highlighted letters or words identify where to look. Ask again for another clue; guesses and solving time remain yours.</p>
+      <p>In Easy mode, select I'm Stuck for guidance based on your current guesses. Highlighted letters or words identify where to look. A 30-second cooldown gives you time to try each clue. Requests are counted in your local statistics; guesses and solving time remain yours.</p>
       <p>You can reduce difficulty after starting, but cannot increase it. Revealing the answer ends today's attempt without a solve.</p>
       <p>Enable automatic advancement to move to the next unfilled letter after a valid guess. You can turn it off at any time.</p>
       <p>A new puzzle arrives at midnight UTC. Reload for the new puzzle. Progress and statistics stay in this browser when storage is available.</p>
