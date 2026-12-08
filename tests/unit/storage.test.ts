@@ -7,6 +7,13 @@ const daily=createDailyPuzzle('2027-01-01');
 const started:SavedSession={...freshSession(daily),started:true,status:'in_progress',play:assign(newPlay('hard',[]),'A','B').state,selected:'A'};
 function memory(){const data=new Map<string,string>();return {getItem:(k:string)=>data.get(k)??null,setItem:(k:string,v:string)=>{data.set(k,v);}};}
 describe('daily session persistence',()=>{
+ it('preserves a selected occurrence and ignores stale indices',()=>{
+  const occurrences=daily.puzzle.ciphertext.match(/[A-Za-z]/g)!.map(c=>c.toUpperCase());
+  const index=occurrences.length-1;
+  const state={...started,selected:occurrences[index]!,selectedIndex:index};
+  expect(decodeSession(JSON.stringify(state),daily)).toEqual(state);
+  expect(decodeSession(JSON.stringify({...state,selectedIndex:occurrences.length}),daily)?.selectedIndex).toBeUndefined();
+ });
  it('round trips usage and cooldown without invalidating legacy or malformed optional metadata',()=>{
   const state:SavedSession={...started,play:newPlay('easy',daily.assistance('easy').preSolved),hintCount:3,hintAvailableAt:123456,hintSeen:['double:2','wrong:X:Z']};
   const store=memory();expect(saveSession(daily,store,state)).toBe(true);
