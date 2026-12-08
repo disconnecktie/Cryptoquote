@@ -10,6 +10,13 @@ function record(date:string,d:Difficulty,ms:number,status:SavedSession['status']
  return {...freshSession(daily),started:status!=='ready',status,elapsedMs:ms,play:newPlay(d,daily.assistance(d).preSolved)};
 }
 describe('local statistics',()=>{
+ it('counts requests on unfinished attempts but averages completed Easy solves only',()=>{
+  const a={...record('2027-01-01','easy',1000),hintCount:2};
+  const b=record('2027-01-02','easy',1000);
+  const c={...record('2027-01-03','easy',1000,'in_progress'),hintCount:5};
+  expect(summarize([a,b,c,c],'2027-01-03')).toMatchObject({hintCount:7,averageHints:1});
+  expect(summarize([a,b,c],'2027-01-03','hard')).toMatchObject({hintCount:0,averageHints:null});
+ });
  it('credits one result per date and separates difficulty streaks',()=>{
   const r=[record('2027-01-01','hard',2000),record('2027-01-02','hard',3000),record('2027-01-03','medium',4000)];
   expect(summarize([...r,r[2]!],'2027-01-03')).toMatchObject({started:3,solved:3,current:3,longest:3,rate:100,best:2000,average:3000});
