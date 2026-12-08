@@ -154,3 +154,9 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .player-help a,footer a { color:var(--accent); }
 footer nav { display:flex; align-items:center; gap:16px; }
 footer nav button { font-size:inherit; }
+
+.advance-preference {display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);min-height:44px;}
+.advance-preference input {width:18px;height:18px;accent-color:var(--active);}
+.next-puzzle {margin-top:16px;padding:14px;border:1px solid var(--panel-border);border-radius:8px;text-align:center;}
+.next-puzzle p {margin:6px 0;color:var(--muted);}
+.next-puzzle time {font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);}

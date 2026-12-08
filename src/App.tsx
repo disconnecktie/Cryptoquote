@@ -7,13 +7,15 @@ import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from 
 import type { PlayState } from './puzzles/play';
 import {freshSession,loadSession,saveSession} from './puzzles/storage';
 import type {SavedSession} from './puzzles/storage';
-import {readHistory,formatTime} from './puzzles/statistics';
+import {readHistory,formatTime,summarize} from './puzzles/statistics';
 import {useActiveClock} from './puzzles/activeClock';
 import {Statistics} from './components/Statistics';
 import {resultText} from './puzzles/share';
 import {ShareResult} from './components/ShareResult';
 
 import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
+import { NextPuzzle } from './components/NextPuzzle';
+import { nextUnassigned, readAdvance, ADVANCE_KEY } from './puzzles/experience';
 import { PlayerHelp, firstVisit, rememberHelp } from './components/PlayerHelp';
 const levels:Difficulty[]=['easy','medium','hard'];
 const descriptions:Record<Difficulty,string>={
@@ -24,6 +26,8 @@ const descriptions:Record<Difficulty,string>={
 export default function App(){
   const [help,setHelp]=useState<'help'|'about'|null>(()=>firstVisit()?'help':null);
   function closeHelp(){if(help==='help')rememberHelp();setHelp(null);}
+  const [advance,setAdvance]=useState(readAdvance);
+  useEffect(()=>{try{localStorage.setItem(ADVANCE_KEY,advance?'on':'off');}catch{/* memory only */}},[advance]);
   const [theme,setTheme]=useState(readTheme);
   useEffect(()=>{
     document.documentElement.dataset.cryptoquoteTheme=theme;
@@ -56,7 +60,7 @@ export default function App(){
     try {ok=saveSession(daily,window.localStorage,latest.current);}catch{/* storage getter may throw */}
     if(!ok)setStorageWarning('Local storage is unavailable. Progress may not survive a reload.');
   }
-  const clock=useActiveClock(restored.session.elapsedMs,started&&!finished&&!help,persist);
+  const clock=useActiveClock(restored.session.elapsedMs,started&&!finished&&!help&&!blocked,persist);
   useEffect(()=>{
     latest.current={...snapshot,elapsedMs:clock.read()};
     persist(latest.current.elapsedMs);
@@ -66,10 +70,10 @@ export default function App(){
     if(!started||blocked||finished||!selected)return;
     const outcome=assign(play,selected,value);
     setMessage(outcome.error);
-    if(outcome.state!==play){setPlay(outcome.state);setStarted(true);}
+    if(outcome.state!==play){setPlay(outcome.state);setStarted(true);if(advance&&value)setSelected(nextUnassigned(letters,selected,outcome.state.guesses)??selected);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
+    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,.advance-preference,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -102,7 +106,7 @@ export default function App(){
       {pending&&<section className="difficulty-confirm" aria-label="Confirm difficulty reduction"><h3>Reduce difficulty to {pending}?</h3><p>Additional assistance will be revealed. Compatible guesses will be retained. Completion counts toward {pending} difficulty, and this change cannot be reversed for today's saved puzzle.</p><div className="actions"><button onClick={()=>setPending(null)}>Cancel</button><button className="primary-action" onClick={confirmDifficulty}>Switch to {pending}</button></div></section>}
       {confirmReveal&&<section className="difficulty-confirm reveal-confirm" aria-label="Confirm solution reveal"><h3>Reveal today's solution?</h3><p>This ends today's attempt permanently. It will not count as a solve, earn a streak, or qualify for a time record.</p><div className="actions"><button onClick={()=>setConfirmReveal(false)}>Cancel</button><button onClick={()=>{setRevealed(true);setConfirmReveal(false);setMessage('');}}>Reveal answer</button></div></section>}
       <div inert={blocked}>
-      {!revealed&&<><p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>
+      {!revealed&&<><label className="advance-preference"><input type="checkbox" checked={advance} onChange={e=>setAdvance(e.target.checked)}/> Automatically advance to the next blank letter</label><p id="instructions">Select a letter and enter your guess. Matching letters update together.</p>
       {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
       <div className="quotation" role="group" aria-label="Encrypted quotation">
         {daily.puzzle.ciphertext.split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className="word" key={i}>{[...word].map((c,j)=>{
@@ -113,11 +117,11 @@ export default function App(){
       </div>
       <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
-      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult text={resultText({...snapshot,elapsedMs:clock.display})!}/></section>}
+      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult text={resultText({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!}/></section>}
       {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={!selected} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={!selected} onClick={()=>enter('')}>Clear</button></div></div>}
       </>}
       {revealed&&<section className="success revealed-result" aria-label="Solution revealed"><h2>Solution revealed</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Today's attempt ended without a solve. A new puzzle arrives at midnight UTC.</p></section>}
-      </div></>}
+      </div>{finished&&<NextPuzzle date={daily.puzzle.date}/>}</>}
     </section>
     {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} onClick={()=>setSelected(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}

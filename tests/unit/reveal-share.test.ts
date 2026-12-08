@@ -20,7 +20,9 @@ describe('reveal and share outcomes',()=>{
  });
  it('shares only an allowlist of result fields',()=>{
   const solved:SavedSession={...revealed,status:'solved'};
-  expect(resultText(solved)).toBe('Cryptoquote · 2027-01-01 (UTC)\nSolved · Hard · 00:05\nhttps://telaryn.app/cryptoquote/');
+  expect(resultText(solved)).toBe('🧩 Cryptoquote · 2027-01-01 (UTC)\n✓ Solved · Hard · 00:05\nhttps://telaryn.app/cryptoquote/');
+  expect(resultText(solved,3)).toContain('🔥 3-day streak');
+  expect(resultText(solved,1)).not.toContain('streak');
   expect(resultText({...solved,elapsedMs:0})).not.toContain('00:00');
   expect(resultText({...solved,status:'in_progress'})).toBeNull();
  });
