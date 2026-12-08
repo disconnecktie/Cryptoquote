@@ -208,7 +208,7 @@ test('solved result can be copied without spoilers and survives reload',async({p
  await page.getByRole('button',{name:'Copy result',exact:true}).click();
  await expect(page.getByText('Result copied.',{exact:true})).toBeVisible();
  const copied=await page.evaluate(()=>navigator.clipboard.readText());
- expect(copied.replace(/\r\n/g,'\n')).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ expect(copied.replace(/\r\n/g,'\n')).toMatch(/^🧩 Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\n✓ Solved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
  await page.reload();
  await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
 });
@@ -236,7 +236,7 @@ test('native share receives only the spoiler-free result and cancellation is har
  await page.getByRole('button',{name:'Share result',exact:true}).click();
  const payload=JSON.parse((await page.evaluate(()=>sessionStorage.getItem('test-share-payload')))!);
  expect(Object.keys(payload)).toEqual(['text']);
- expect(payload.text).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ expect(payload.text).toMatch(/^🧩 Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\n✓ Solved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
  await expect(page.getByRole('button',{name:'Share result',exact:true})).toBeEnabled();
  await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
  await expect(page.getByText('Sharing unavailable.',{exact:false})).toHaveCount(0);
