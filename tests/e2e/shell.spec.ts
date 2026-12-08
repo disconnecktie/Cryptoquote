@@ -31,7 +31,8 @@ test('mobile layout and easy assistance',async({page})=>{
 test('compact layout at small and wide viewports',async({page})=>{
   for(const width of [320,393,768,1366,1920]){
     await page.setViewportSize({width,height:852});await page.goto('/cryptoquote/');
-    await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+    const start=page.getByRole('button',{name:'Start puzzle',exact:true});
+    if(await start.isVisible())await start.click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(page.getByRole('group',{name:'On-screen keyboard'}).getByRole('button',{name:'Enter Q',exact:true})).toBeVisible();
   }
@@ -48,10 +49,10 @@ test('difficulty has exactly one selected button after selection and reload', as
   await expect(selected).toHaveText('easy');
   await page.reload();
   await expect(selected).toHaveCount(1);
-  await expect(selected).toHaveText('hard');
-  await levels.getByRole('button',{name:'easy',exact:true}).focus();
-  await expect(selected).toHaveText('hard');
-  await expect(levels.getByRole('button',{name:'easy',exact:true})).toHaveAttribute('aria-pressed','false');
+  await expect(selected).toHaveText('easy');
+  await levels.getByRole('button',{name:'hard',exact:true}).focus();
+  await expect(selected).toHaveText('easy');
+  await expect(levels.getByRole('button',{name:'hard',exact:true})).toHaveAttribute('aria-pressed','false');
 });
 
 test('themes switch, persist independently, and preserve puzzle state',async({page})=>{
@@ -95,4 +96,42 @@ test('assistance stays hidden until start and difficulty reductions require conf
  await page.getByRole('button',{name:'Reset',exact:true}).click();
  await expect(hard).toBeDisabled();
  await expect(easy).toHaveAttribute('aria-pressed','true');
+});
+
+test('reload restores guesses, selection, undo, redo and difficulty lock',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ const tile=page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button').first();
+ const encrypted=(await tile.getAttribute('aria-label'))?.match(/^Encrypted ([A-Z]), guess blank$/)?.[1];
+ if(!encrypted)throw new Error('No encrypted letter');
+ const plain=encrypted==='A'?'B':'A';
+ await tile.click();await page.keyboard.press(plain);
+ await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+ await page.reload();
+ await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+ await expect(tile).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Undo',exact:true}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'Redo',exact:true}).click();
+ await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+ await page.getByRole('button',{name:'medium',exact:true}).click();
+ await page.getByRole('button',{name:'Switch to medium',exact:true}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'hard',exact:true})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'medium',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await page.reload();
+ await expect(page.getByRole('button',{name:'hard',exact:true})).toBeDisabled();
+});
+test('corrupt saved data recovers without crashing',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.evaluate(()=>{
+  const key=Object.keys(localStorage).find(k=>k.startsWith('cryptoquote:daily:v1:'));
+  if(!key)throw new Error('Missing save');
+  localStorage.setItem(key,'invalid JSON');
+ });
+ await page.reload();
+ await expect(page.getByText('Saved puzzle data could not be restored.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toBeVisible();
 });
