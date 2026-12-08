@@ -28,7 +28,7 @@ export function contextualHints(ciphertext:string,solution:string,guesses:Guesse
   });
   const ranked=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   for(const [c] of ranked)if(wrong.has(c))hints.push({
-    id:'wrong:'+c,kind:'reconsider',letters:[c],
+    id:'wrong:'+c+':'+guesses[c],kind:'reconsider',letters:[c],
     message:'Reconsider your guess for encrypted '+c+'. It does not fit the quotation. Check its highlighted occurrences before trying another letter.'
   });
   const seenWords=new Set<string>();
@@ -41,12 +41,17 @@ export function contextualHints(ciphertext:string,solution:string,guesses:Guesse
     const signature=word.toUpperCase().replace(/[^A-Z'’]/g,'');
     if(seenWords.has(signature))return;
     seenWords.add(signature);
-    const add=(group:number,kind:ContextHint['kind'],message:string)=>groups[group]!.push({id:kind+':'+i,kind,message,letters:unknown,wordIndex:i});
-    if(letters.length===1)add(0,'single','The highlighted one-letter word is a useful starting point. In ordinary English, single-letter words are usually A or I. Check which possibility fits your existing substitutions.');
-    if(/[A-Za-z]['’][A-Za-z]/.test(word))add(1,'contraction','Notice the apostrophe in the highlighted word. English contractions and possessives often have short endings; compare the letters before and after it with your current guesses.');
-    if(/([A-Za-z])\1/i.test(word))add(2,'double','The highlighted word contains adjacent repeated letters. Common English doubles include LL, EE, SS and OO. Consider the word length and which letters are already assigned.');
-    if(unknown.length===1&&unique.length>1)add(3,'partial','Only one distinct encrypted letter remains in this highlighted word. Read the known letters in order and consider which English word fits all occurrences.');
-    else if(unique.length<letters.length||letters.length<=3)add(4,'pattern','Look at the highlighted word’s length and repeated-letter pattern. Short words and recurring positions can help narrow down possible English words.');
+    const add=(group:number,kind:ContextHint['kind'],message:string,targets=unknown)=>groups[group]!.push({id:kind+':'+i,kind,message,letters:targets,wordIndex:i});
+    const repeated=unknown.filter(c=>letters.filter(l=>l===c).length>1);
+    const doubles=unknown.filter(c=>new RegExp(c+c,'i').test(word));
+    const ending=ascii(word.match(/['’]([A-Za-z]+)/)?.[1]??'');
+    const unresolvedEnding=[...new Set(ending.filter(c=>!guesses[c]))];
+    if(letters.length===1)add(1,'single','The highlighted one-letter word is a useful starting point. In ordinary English, single-letter words are usually A or I. Check which possibility fits your existing substitutions.');
+    if(unresolvedEnding.length&&/[A-Za-z]['’][A-Za-z]/.test(word))add(2,'contraction','Notice the apostrophe in the highlighted word. English contractions and possessives often have short endings; compare the unresolved ending with your current guesses.',unresolvedEnding);
+    if(doubles.length)add(3,'double','The highlighted word contains adjacent repeated letters. Common English doubles include LL, EE, SS and OO. Consider the unresolved repeated letter and which letters are already assigned.',doubles);
+    if(unknown.length===1&&unique.length>1)add(0,'partial','Only one distinct encrypted letter remains in this highlighted word. Read the known letters in order and consider which English word fits all occurrences.');
+    else if(repeated.length&&!doubles.length)add(4,'pattern','Look at the unresolved repeated letter in the highlighted word. Its recurring positions can help narrow down possible English words.',repeated);
+    else if(letters.length<=3&&letters.length>1&&!repeated.length)add(4,'pattern','Use the highlighted short word’s length and your existing guesses to narrow down possible English words.');
   });
   hints.push(...groups.flat());
   for(const [c,count] of ranked)if(!guesses[c])hints.push({
