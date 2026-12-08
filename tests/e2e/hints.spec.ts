@@ -72,6 +72,8 @@ test('cooldown and request counts survive reload and Reset, and update statistic
  await coach.click();
  await expect(coach).toBeDisabled();
  await expect(page.locator('#hint-availability')).toContainText('1 requested today');
+ const originalClue=await page.locator('.hint-message p').textContent();
+ const originalTargets=await page.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
  await page.reload();
  await expect(coach).toBeDisabled();
  await page.getByRole('button',{name:'Reset',exact:true}).click();
@@ -83,4 +85,6 @@ test('cooldown and request counts survive reload and Reset, and update statistic
  await expect(coach).toBeEnabled();
  await coach.click();
  await expect(page.getByText('Contextual hints requested today: 2 · All-time: 2')).toBeVisible();
+ const newTargets=await page.locator('.hint-word,.hint-letter').evaluateAll(els=>els.map(el=>el.textContent));
+ expect([await page.locator('.hint-message p').textContent(),newTargets]).not.toEqual([originalClue,originalTargets]);
 });
