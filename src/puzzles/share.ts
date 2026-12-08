@@ -4,5 +4,5 @@ export function resultText(session:SavedSession):string|null {
  if(!session.started||session.status!=='solved')return null;
  const difficulty=session.play.easiest;
  const label=difficulty[0]!.toUpperCase()+difficulty.slice(1);
- return ['Cryptoquote · '+session.date+' (UTC)','Solved · '+label+(session.elapsedMs>0?' · '+formatTime(session.elapsedMs):''),'https://telaryn.app/cryptoquote/'].join('\n');
+ return ['🧩 Cryptoquote · '+session.date+' (UTC)','✓ Solved · '+label+(session.elapsedMs>0?' · '+formatTime(session.elapsedMs):''),'https://telaryn.app/cryptoquote/'].join('\n');
 }
