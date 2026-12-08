@@ -1,3 +1,4 @@
+import {createDailyPuzzle} from '../../src/puzzles/daily';
 import {test,expect} from '@playwright/test';
 test('built daily game loads and supports keyboard and touch controls',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
@@ -184,4 +185,27 @@ test('reveal requires confirmation and permanently ends the daily attempt',async
  await page.getByRole('button',{name:'Statistics',exact:true}).click();
  await expect(page.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
  await expect(page.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
+});
+
+test('solved result can be copied without spoilers and survives reload',async({page,context})=>{
+ await context.grantPermissions(['clipboard-read','clipboard-write']);
+ await page.goto('/cryptoquote/');
+ const daily=createDailyPuzzle();
+ const cipher=daily.puzzle.ciphertext.toUpperCase(),plain=daily.reveal().text.toUpperCase();
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ const used=new Set<string>();
+ for(let i=0;i<cipher.length;i++){
+  const c=cipher[i]!,p=plain[i]!;
+  if(!/^[A-Z]$/.test(c)||used.has(c))continue;
+  used.add(c);
+  await page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button',{name:'Encrypted '+c+', guess blank',exact:true}).first().click();
+  await page.keyboard.press(p);
+ }
+ await expect(page.getByRole('region',{name:'Puzzle completed'})).toBeVisible();
+ await page.getByRole('button',{name:'Copy result',exact:true}).click();
+ await expect(page.getByText('Result copied.',{exact:true})).toBeVisible();
+ const copied=await page.evaluate(()=>navigator.clipboard.readText());
+ expect(copied).toMatch(/^Cryptoquote · \d{4}-\d{2}-\d{2} \(UTC\)\nSolved · Hard(?: · \d+:\d{2})?\nhttps:\/\/telaryn\.app\/cryptoquote\/$/);
+ await page.reload();
+ await expect(page.getByRole('button',{name:'Copy result',exact:true})).toBeVisible();
 });
