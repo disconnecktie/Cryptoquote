@@ -72,3 +72,8 @@ footer { font-size: .75rem; color: #b5c3cd; margin: 16px 0; }
   .quotation { column-gap: 8px; }
   .levels button { padding-inline: 7px; }
 }
+
+/* Keep keyboard focus visually distinct from the active difficulty. */
+.levels button[aria-pressed=false] { background: #263641; border-color: #526571; box-shadow: none; }
+.levels button[aria-pressed=true] { background: #28594f; border-color: #a4e6d5; font-weight: 700; }
+.levels button:focus-visible { outline: 2px dashed #e8edf1; outline-offset: 3px; }

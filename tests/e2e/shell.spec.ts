@@ -33,3 +33,20 @@ test('compact layout at small and wide viewports',async({page})=>{
     await expect(page.getByRole('group',{name:'On-screen keyboard'}).getByRole('button',{name:'Enter Q',exact:true})).toBeVisible();
   }
 });
+
+test('difficulty has exactly one selected button after selection and reload', async ({page}) => {
+  await page.goto('/cryptoquote/');
+  const levels = page.getByRole('group', {name:'Difficulty'});
+  const selected = levels.locator('button[aria-pressed="true"]');
+  await expect(selected).toHaveCount(1);
+  await expect(selected).toHaveText('hard');
+  await levels.getByRole('button',{name:'easy',exact:true}).click();
+  await expect(selected).toHaveCount(1);
+  await expect(selected).toHaveText('easy');
+  await page.reload();
+  await expect(selected).toHaveCount(1);
+  await expect(selected).toHaveText('hard');
+  await levels.getByRole('button',{name:'easy',exact:true}).focus();
+  await expect(selected).toHaveText('hard');
+  await expect(levels.getByRole('button',{name:'easy',exact:true})).toHaveAttribute('aria-pressed','false');
+});
