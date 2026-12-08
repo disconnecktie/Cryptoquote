@@ -1,14 +1,26 @@
-import { test, expect } from '@playwright/test';
-test('built application loads at the public subpath', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+import {test,expect} from '@playwright/test';
+test('built daily game loads and supports keyboard and touch controls',async({page})=>{
+  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/cryptoquote/');
-  await expect(page.getByRole('heading', { name: 'Cryptoquote', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Coming soon' })).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Cryptoquote',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Daily puzzle'})).toBeVisible();
+  const tile=page.getByRole('group',{name:'Encrypted quotation'}).getByRole('button').first();
+  const label=await tile.getAttribute('aria-label');
+  const encrypted=label!.split(' ')[1]!;
+  const plain=encrypted==='A'?'B':'A';
+  await tile.click();await page.keyboard.press(plain);
+  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+  await page.getByRole('button',{name:'Undo',exact:true}).click();
+  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess blank');
+  await page.getByRole('button',{name:'Redo',exact:true}).click();
+  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+  await page.getByRole('button',{name:'Clear',exact:true}).click();
+  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess blank');
   expect(errors).toEqual([]);
 });
-test('mobile preview has no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 667 });
-  await page.goto('/cryptoquote/');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+test('mobile layout and easy assistance',async({page})=>{
+  await page.setViewportSize({width:375,height:667});await page.goto('/cryptoquote/');
+  await page.getByRole('button',{name:'easy',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Letter analysis'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
