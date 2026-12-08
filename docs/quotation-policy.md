@@ -21,4 +21,4 @@ The software MIT license does not assert ownership of public-domain source texts
 
 ## Launch readiness
 
-Target 365 reviewed records as a proposed launch goal. The initial five-record preview is a development fixture, not a final release collection. The Thoreau record currently cites a historical secondary source and requires primary-source confirmation. Maintain a stable, versioned dataset and preserve IDs across revisions. Do not claim global legal clearance solely on the US policy.
+The active annual catalog contains 365 records. The original five-record preview is no longer active. Maintain a stable, versioned dataset and preserve IDs for unchanged quotations; replacement text requires a new ID. See the December 2026 editorial review record for the approved replacement scope and remaining provenance limitations. Do not claim global legal clearance solely on the US policy.
