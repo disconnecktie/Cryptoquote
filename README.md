@@ -6,7 +6,7 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 
 [Play today's Cryptoquote](https://telaryn.app/cryptoquote/)
 
-**Latest source release:** v1.1.1. Production updates are deployed separately through Telaryn.
+**Latest source release:** v1.1.2. Production updates are deployed separately through Telaryn.
 
 ![Cryptoquote — daily puzzles, free to play](public/social-card.png)
 
@@ -15,12 +15,16 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 - 365 curated historical quotations from 34 authors, with source links and a deterministic annual rotation.
 - Three difficulty modes: Easy (one solved letter, frequency analysis, common patterns and contextual hints), Medium (one solved letter), and Hard (no hints).
 - Physical and on-screen keyboards, substitution tracking, undo/redo and reset.
-- Optional automatic advancement to the next unfilled letter.
+- Automatic advancement from the selected occurrence to the next unfilled letter.
 - Browser-local progress, active solving time, completion statistics and streaks; no account required.
 - Theme-aware achievement cards for Stories (1080 × 1920) and portrait feeds (1080 × 1350), with preview, native image sharing where supported and PNG download.
 - Countdown to the next daily challenge after completing or revealing a puzzle. New puzzles arrive at midnight UTC.
 - Dark, Light and Kruszynko themes, first-visit help, and responsive desktop and mobile layouts.
 - Home-screen installation metadata and icons for supported browsers. Internet access is required; no offline service worker.
+
+## What's new in v1.1.2
+
+Automatic advancement is standard in every difficulty. It proceeds from the actual selected occurrence, skips filled letters, wraps around the quotation, and keeps keyboard focus and the active cursor aligned. The selected occurrence survives reloads; legacy sessions remain compatible. Manual corrections remain available.
 
 ## What's new in v1.1.1
 
