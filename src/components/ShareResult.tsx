@@ -1,5 +1,9 @@
 import {useState} from 'react';
-export function ShareResult({text}:{text:string}){
+import {AchievementCard} from './AchievementCard';
+import type {Achievement} from '../puzzles/shareCard';
+import type {Theme} from './ThemePicker';
+export function ShareResult({text,achievement,theme}:{text:string;achievement:Achievement;theme:Theme}){
+ const [preview,setPreview]=useState(false);
  const [message,setMessage]=useState('');
  const [manual,setManual]=useState(false);
  const [sharing,setSharing]=useState(false);
@@ -18,10 +22,12 @@ export function ShareResult({text}:{text:string}){
  }
  return <div className="share-result">
   <div className="actions">
-   {canShare&&<button className="primary-action" disabled={sharing} onClick={share}>Share result</button>}
+   <button className="primary-action" onClick={()=>setPreview(true)}>Share achievement card</button>
+   {canShare&&<button disabled={sharing} onClick={share}>Share result</button>}
    <button className={canShare?'':'primary-action'} onClick={copy}>Copy result</button>
   </div>
   <p role="status">{message}</p>
+  {preview&&<AchievementCard result={achievement} theme={theme} onClose={()=>setPreview(false)}/>}
   {manual&&<textarea aria-label="Spoiler-free result" readOnly value={text} rows={3} onFocus={e=>e.currentTarget.select()}/>}
  </div>;
 }
