@@ -24,7 +24,7 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 
 ## What's new in v1.1.0
 
-Easy mode includes an **I'm Stuck** coach that highlights useful letters or words and provides contextual deduction guidance. Repeated requests explore alternative clues before cycling; changing a guess clears the previous clue. The coach never assigns or reveals a solution letter, and requires no network calls. Hint history is transient and does not change the existing saved session, timer, statistics or achievement format. Tracked in Telaryn TKT-134.
+Easy mode includes an **I'm Stuck** coach that highlights useful letters or words and provides contextual deduction guidance. Repeated requests explore alternative clues before cycling; changing a guess clears the previous clue. The coach never assigns or reveals a solution letter, and requires no network calls. A visible 30-second cooldown prevents rapid requests; usage and the cooldown deadline persist with the daily session, including after reload or Reset. Local statistics show today's requests, lifetime requests and average requests per completed Easy solve. Previous sessions remain compatible; hint selection history is transient. The timer, scoring and achievement format are unchanged. Tracked in Telaryn TKT-134.
 
 ## What's new in v1.0.3
 
