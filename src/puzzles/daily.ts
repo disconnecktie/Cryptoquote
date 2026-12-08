@@ -91,7 +91,7 @@ export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
   const seed = dailySeed(date, quote.id);
   const mapping = generateDailyMapping(seed, KEYWORDS);
   const ciphertext = encrypt(quote.text, mapping);
-  const puzzle = Object.freeze({ id: [SCHEDULE_VERSION, DATASET_VERSION, KEYWORD_POOL_VERSION, date].join(':'), date, ciphertext });
+  const puzzle = Object.freeze({ id: [SCHEDULE_VERSION, DATASET_VERSION, KEYWORD_POOL_VERSION, ...(quote.id.includes('-editorial2-') ? [quote.id] : []), date].join(':'), date, ciphertext });
   const frequency = frequencies(ciphertext);
   if (!frequency.length) throw new RangeError('Quotation has no enciphered letters');
   const hintLetter = frequency[hash(seed + ':hint') % frequency.length]!.letter;
