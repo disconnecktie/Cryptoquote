@@ -32,7 +32,8 @@ export function cardLabels(result:Achievement){
 }
 export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:CardFormat,theme:Theme):void{
  const {width,height}=CARD_DIMENSIONS[format];canvas.width=width;canvas.height=height;
- const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image rendering unavailable');
+ const context=canvas.getContext('2d');if(!context)throw new Error('Image rendering unavailable');
+ const ctx:CanvasRenderingContext2D=context;
  const p=palettes[theme],labels=cardLabels(result);
  const gradient=ctx.createLinearGradient(0,0,width,height);gradient.addColorStop(0,p.bg);gradient.addColorStop(1,p.end);
  ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
