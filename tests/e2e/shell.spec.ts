@@ -20,6 +20,7 @@ test('built daily game loads and supports keyboard and touch controls',async({pa
   await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess blank');
   await page.getByRole('button',{name:'Redo',exact:true}).click();
   await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
+  await tile.click();
   await page.getByRole('button',{name:'Clear',exact:true}).click();
   await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess blank');
   expect(errors).toEqual([]);
@@ -113,7 +114,7 @@ test('reload restores guesses, selection, undo, redo and difficulty lock',async(
  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
  await page.reload();
  await expect(tile).toHaveAttribute('aria-label','Encrypted '+encrypted+', guess '+plain);
- await expect(tile).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('group',{name:'Encrypted quotation'}).locator('.cursor')).toHaveAttribute('aria-label',/guess blank/);
  await page.getByRole('button',{name:'Undo',exact:true}).click();
  await page.reload();
  await page.getByRole('button',{name:'Redo',exact:true}).click();

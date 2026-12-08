@@ -30,7 +30,7 @@ export function PlayerHelp({kind,onClose}:{kind:'help'|'about';onClose:()=>void}
       <dl><dt>Easy</dt><dd>One solved letter, frequency analysis, common English patterns and the I'm Stuck contextual coach.</dd><dt>Medium</dt><dd>One solved letter.</dd><dt>Hard</dt><dd>No hints.</dd></dl>
       <p>In Easy mode, select I'm Stuck for guidance based on your current guesses. Highlighted letters or words identify where to look. A 30-second cooldown gives you time to try each clue. Requests are counted in your local statistics; guesses and solving time remain yours.</p>
       <p>You can reduce difficulty after starting, but cannot increase it. Revealing the answer ends today's attempt without a solve.</p>
-      <p>Enable automatic advancement to move to the next unfilled letter after a valid guess. You can turn it off at any time.</p>
+      <p>After a new valid guess, selection automatically advances to the next blank letter in the quotation, skipping filled letters and wrapping at the end. Select any letter to edit it; clearing or entering a rejected guess does not move selection.</p>
       <p>A new puzzle arrives at midnight UTC. Reload for the new puzzle. Progress and statistics stay in this browser when storage is available.</p>
     </>:<>
       <p>One quotation, a new challenge every day. Cryptoquote is a free daily substitution puzzle with 365 curated historical quotations and source links.</p>

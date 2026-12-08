@@ -11,6 +11,7 @@ export interface SavedSession {
  readonly started:boolean;
  readonly play:PlayState;
  readonly selected:string;
+ readonly selectedIndex?:number;
  readonly status:'ready'|'in_progress'|'solved'|'revealed';
  readonly elapsedMs:number;
  /** Optional for compatibility with sessions written before v1.1.0. */
@@ -64,8 +65,10 @@ export function decodeSession(raw:string,daily:DailyPuzzle):SavedSession|null {
   const validCounter=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
   const hintCount=v.started&&p.difficulty==='easy'&&validCounter(v.hintCount)?v.hintCount:0;
   const hintAvailableAt=hintCount>0&&validCounter(v.hintAvailableAt)?v.hintAvailableAt:0;
+  const occurrences=daily.puzzle.ciphertext.match(/[A-Za-z]/g)?.map(c=>c.toUpperCase())??[];
+  const selectedIndex=typeof v.selectedIndex==='number'&&Number.isInteger(v.selectedIndex)&&v.selectedIndex>=0&&occurrences[v.selectedIndex]===v.selected?v.selectedIndex:undefined;
   const hintSeen=hintCount>0&&Array.isArray(v.hintSeen)?[...new Set(v.hintSeen.filter((id:unknown):id is string=>typeof id==='string'&&/^(?:wrong:[A-Z]:[A-Z]|frequency:[A-Z]|(?:single|contraction|double|pattern|partial):\d+)$/.test(id)))].slice(-512):[];
-  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),...(hintSeen.length?{hintSeen}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
+  return {version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,...(selectedIndex!==undefined?{selectedIndex}:{}),status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),...(hintSeen.length?{hintSeen}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
  } catch {return null;}
 }
 export function loadSession(daily:DailyPuzzle,storage:StoragePort):LoadResult {

@@ -1,14 +1,11 @@
 import type {Guesses} from './play';
-export const ADVANCE_KEY='cryptoquote:advance:v1';
-export function readAdvance():boolean {
- try{return localStorage.getItem(ADVANCE_KEY)==='on';}catch{return false;}
-}
-/** Wrap once through distinct encrypted letters in quotation order. */
-export function nextUnassigned(letters:readonly string[],selected:string,guesses:Guesses):string|undefined {
- const start=letters.indexOf(selected);
+/** Find the next blank occurrence, starting at the actual selected tile. */
+export function nextBlankOccurrence(letters:readonly string[],selectedIndex:number,guesses:Guesses):number|undefined {
+ const start=Number.isInteger(selectedIndex)&&selectedIndex>=0&&selectedIndex<letters.length?selectedIndex:-1;
  for(let step=1;step<=letters.length;step++){
-  const letter=letters[(start+step)%letters.length];
-  if(letter&&!guesses[letter])return letter;
+  const index=(start+step)%letters.length;
+  const letter=letters[index];
+  if(letter&&!guesses[letter])return index;
  }
  return undefined;
 }
