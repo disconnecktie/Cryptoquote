@@ -152,3 +152,17 @@ test('timer persists across reload and reset; statistics reflect a single starte
  await expect(stats.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
  await expect(stats.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
 });
+
+test('timer pauses on blur and resumes on focus',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.bringToFront();
+ const elapsed=page.locator('[aria-label="Active solving time"]');
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe('00:00');
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+ const paused=await elapsed.textContent();
+ await page.waitForTimeout(1200);
+ await expect(elapsed).toHaveText(paused!);
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe(paused);
+});
