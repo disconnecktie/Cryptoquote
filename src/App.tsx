@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { ALPHABET } from './engine';
 import { createDailyPuzzle } from './puzzles';
@@ -6,6 +6,10 @@ import type { Difficulty } from './puzzles';
 import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from './puzzles/play';
 import type { PlayState } from './puzzles/play';
 import {freshSession,loadSession,saveSession} from './puzzles/storage';
+import type {SavedSession} from './puzzles/storage';
+import {readHistory,formatTime} from './puzzles/statistics';
+import {useActiveClock} from './puzzles/activeClock';
+import {Statistics} from './components/Statistics';
 
 import { ThemePicker, readTheme, THEME_KEY } from './components/ThemePicker';
 const levels:Difficulty[]=['easy','medium','hard'];
@@ -33,13 +37,21 @@ export default function App(){
   const result=answer===null?{solved:false as const}:daily.check(answer);
   const solved=result.solved;
   const assistance=daily.assistance(play.difficulty);
-  useEffect(()=>{
+  const [history]=useState(()=>{try{return readHistory(window.localStorage,daily.puzzle.date);}catch{return [];}});
+  const [showStats,setShowStats]=useState(false);
+  const snapshot:SavedSession={version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs};
+  const latest=useRef(snapshot);
+  function persist(ms:number){
+    latest.current={...latest.current,elapsedMs:ms};
     let ok=false;
-    try {
-      ok=saveSession(daily,window.localStorage,{version:1,puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,status:!started?'ready':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs});
-    } catch { /* storage getter may throw */ }
+    try {ok=saveSession(daily,window.localStorage,latest.current);}catch{/* storage getter may throw */}
     if(!ok)setStorageWarning('Local storage is unavailable. Progress may not survive a reload.');
-  },[daily,play,selected,started,solved,restored]);
+  }
+  const clock=useActiveClock(restored.session.elapsedMs,started&&!solved,persist);
+  useEffect(()=>{
+    latest.current={...snapshot,elapsedMs:clock.read()};
+    persist(latest.current.elapsedMs);
+  },[daily,play,selected,started,solved]);
   function update(next:PlayState){setPlay(next);setStarted(true);setMessage('');}
   function enter(value:string){
     if(!started||pending||solved||!selected)return;
@@ -48,7 +60,7 @@ export default function App(){
     if(outcome.state!==play){setPlay(outcome.state);setStarted(true);}
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(!started||pending||(event.target as HTMLElement).closest('.theme-picker,.levels,.difficulty-confirm')||event.altKey||event.ctrlKey||event.metaKey||solved||!selected)return;
+    if(!started||pending||(event.target as HTMLElement).closest('.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics')||event.altKey||event.ctrlKey||event.metaKey||solved||!selected)return;
     if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
     else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
     else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
@@ -70,10 +82,11 @@ export default function App(){
     setMessage('Difficulty reduced. Nonconflicting guesses retained; completion uses the easiest mode.');
   }
   return <main className="shell" onKeyDown={key}>
-    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><ThemePicker theme={theme} onChange={setTheme}/></header>
+    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1><p className="subtitle">Decode the quotation, one letter at a time.</p></div><div className="header-controls"><ThemePicker theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>Statistics</button></div></header>
     {storageWarning&&<p className="storage-warning" role="status">{storageWarning}</p>}
+    {showStats&&<Statistics records={[...history,{...snapshot,elapsedMs:clock.display}]} today={daily.puzzle.date}/>}
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
-      <div className="puzzle-top"><div><h2 id="puzzle-title">Daily puzzle</h2><p>{daily.puzzle.date} · UTC</p></div><div className="levels" role="group" aria-label="Difficulty">{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={solved||pending!==null||(started&&levels.indexOf(level)>levels.indexOf(play.difficulty))} onClick={()=>choose(level)}>{level}</button>)}</div></div>
+      <div className="puzzle-top"><div><h2 id="puzzle-title">Daily puzzle</h2><p>{daily.puzzle.date} · UTC</p>{started&&<p className="timer" aria-label="Active solving time">{formatTime(clock.display)}</p>}</div><div className="levels" role="group" aria-label="Difficulty">{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={solved||pending!==null||(started&&levels.indexOf(level)>levels.indexOf(play.difficulty))} onClick={()=>choose(level)}>{level}</button>)}</div></div>
       <p className="difficulty-description">{descriptions[play.difficulty]}</p>
       <p className="difficulty-lock">{started?'Difficulty locked. You may only switch to an easier mode.':'Choose your difficulty before starting. You can reduce it later, but cannot increase it.'}</p>
       {!started?<div className="start-panel"><h3>Ready for today's challenge?</h3><p>The quotation and any hints will appear when you start.</p><button className="primary-action" onClick={()=>{setPlay(newPlay(play.difficulty,daily.assistance(play.difficulty).preSolved));setStarted(true);}}>Start puzzle</button></div>:<>
@@ -90,7 +103,7 @@ export default function App(){
       </div>
       <div className="actions"><button disabled={solved||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={solved||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={solved} onClick={()=>{update(reset(play));setSelected('');}}>Reset</button></div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
-      {solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty.</p></section>}
+      {solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p></section>}
       {!solved&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={!selected} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={!selected} onClick={()=>enter('')}>Clear</button></div></div>}
       </div></>}
     </section>

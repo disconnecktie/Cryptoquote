@@ -135,3 +135,20 @@ test('corrupt saved data recovers without crashing',async({page})=>{
  await expect(page.getByText('Saved puzzle data could not be restored.',{exact:false})).toBeVisible();
  await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toBeVisible();
 });
+
+test('timer persists across reload and reset; statistics reflect a single started day',async({page})=>{
+ await page.goto('/cryptoquote/');
+ await page.getByRole('button',{name:'Start puzzle',exact:true}).click();
+ await page.bringToFront();
+ const elapsed=page.locator('[aria-label="Active solving time"]');
+ await expect.poll(async()=>await elapsed.textContent()).not.toBe('00:00');
+ await page.reload();
+ await expect(elapsed).not.toHaveText('00:00');
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await expect(elapsed).not.toHaveText('00:00');
+ await page.getByRole('button',{name:'Statistics',exact:true}).click();
+ const stats=page.getByRole('region',{name:'Your statistics'});
+ await expect(stats).toBeVisible();
+ await expect(stats.locator('.stats-overview div').filter({hasText:'Started'}).locator('dd')).toHaveText('1');
+ await expect(stats.locator('.stats-overview div').filter({hasText:'Solved'}).locator('dd')).toHaveText('0');
+});

@@ -1,0 +1,20 @@
+import {DIFFICULTIES,formatTime,summarize} from '../puzzles/statistics';
+import type {SavedSession} from '../puzzles/storage';
+export function Statistics({records,today}:{records:readonly SavedSession[];today:string}){
+ const total=summarize(records,today);
+ return <section className="panel statistics" aria-labelledby="statistics-title">
+  <h2 id="statistics-title">Your statistics</h2>
+  <p className="stats-note">Saved on this browser · UTC daily results</p>
+  <dl className="stats-overview">
+   {[[total.started,'Started'],[total.solved,'Solved'],[total.rate+'%','Completion rate'],[total.current,'Current streak'],[total.longest,'Best streak']].map(([value,label])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>
+  <div className="stats-breakdown">{DIFFICULTIES.map(d=>{
+   const s=summarize(records,today,d);
+   return <section key={d} aria-label={d+' statistics'}><h3>{d}</h3><dl>
+    <div><dt>Solved</dt><dd>{s.solved}</dd></div><div><dt>Current streak</dt><dd>{s.current}</dd></div><div><dt>Best streak</dt><dd>{s.longest}</dd></div>
+    <div><dt>Best time</dt><dd>{s.best===null?'—':formatTime(s.best)}</dd></div><div><dt>Average time</dt><dd>{s.average===null?'—':formatTime(s.average)}</dd></div>
+   </dl></section>;
+  })}</div>
+  <p className="stats-note">Streaks count consecutive UTC days at the credited difficulty. Earlier untimed solves count toward completions, not time records.</p>
+ </section>;
+}
