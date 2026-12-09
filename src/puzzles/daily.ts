@@ -1,7 +1,7 @@
 import { QUOTATIONS, DATASET_VERSION } from '../data';
 import type { Quotation } from '../data';
 import { ANNUAL_SCHEDULE, ANNUAL_SCHEDULE_VERSION } from '../data/annual-catalog';
-import { ALPHABET, dailySeed, generateDailyMapping, encrypt, isCorrectSolution, invertMapping } from '../engine';
+import { ALPHABET, dailySeed, generateDailyMapping, encrypt, isCorrectSolution, invertMapping, POLISH_ALPHABET, normalizeText, foldLetter, type AlphabetProfile, ENGLISH_ALPHABET, keywordAlphabet } from '../engine';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export const SCHEDULE_VERSION = ANNUAL_SCHEDULE_VERSION;
@@ -77,10 +77,11 @@ export function selectQuotation(date: string, catalog: readonly Quotation[] = QU
 
 const PATTERNS = Object.freeze(['Common single-letter words: A, I', 'Common pairs: TH, HE, IN, ER, AN', 'Common triples: THE, AND, ING', 'Look for repeated letters and word endings.']);
 
-function frequencies(text: string): readonly { letter: string; count: number }[] {
+function frequencies(text: string, profile: AlphabetProfile = ENGLISH_ALPHABET): readonly { letter: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const letter of text.toUpperCase()) {
-    if (ALPHABET.includes(letter)) counts.set(letter, (counts.get(letter) ?? 0) + 1);
+  for (const c of profile.id === 'en' ? text.toUpperCase() : normalizeText(text, profile)) {
+    const letter = profile.id === 'en' ? (ALPHABET.includes(c) ? c : undefined) : foldLetter(c, profile);
+    if (letter !== undefined) counts.set(letter, (counts.get(letter) ?? 0) + 1);
   }
   return Object.freeze([...counts].map(([letter, count]) => Object.freeze({ letter, count })).sort((a, b) => b.count - a.count || (a.letter < b.letter ? -1 : 1)));
 }
@@ -89,13 +90,18 @@ function frequencies(text: string): readonly { letter: string; count: number }[]
 export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
   const quote = selectQuotation(date);
   const seed = dailySeed(date, quote.id);
-  const mapping = generateDailyMapping(seed, KEYWORDS);
-  const ciphertext = encrypt(quote.text, mapping);
-  const puzzle = Object.freeze({ id: [SCHEDULE_VERSION, DATASET_VERSION, KEYWORD_POOL_VERSION, ...(quote.id.includes('-editorial2-') ? [quote.id] : []), date].join(':'), date, ciphertext });
-  const frequency = frequencies(ciphertext);
+  const id = [SCHEDULE_VERSION, DATASET_VERSION, KEYWORD_POOL_VERSION, ...(quote.id.includes('-editorial2-') ? [quote.id] : []), date].join(':');
+  return buildDaily(quote,date,id,seed,KEYWORDS,ENGLISH_ALPHABET,PATTERNS);
+}
+
+function buildDaily(quote:Quotation,date:string,id:string,seed:string,keywords:readonly string[],profile:AlphabetProfile,patterns:readonly string[]):DailyPuzzle {
+  const mapping = generateDailyMapping(seed, keywords, profile);
+  const ciphertext = encrypt(quote.text, mapping, profile);
+  const puzzle = Object.freeze({ id, date, ciphertext });
+  const frequency = frequencies(ciphertext, profile);
   if (!frequency.length) throw new RangeError('Quotation has no enciphered letters');
   const hintLetter = frequency[hash(seed + ':hint') % frequency.length]!.letter;
-  const inverse = invertMapping(mapping);
+  const inverse = invertMapping(mapping, profile);
   const hint = Object.freeze({ encrypted: hintLetter, plain: inverse[hintLetter]! });
   const attribution = Object.freeze({ author: quote.displayAttribution ?? quote.author, sourceTitle: quote.sourceTitle, sourceUrl: quote.sourceUrl, sourceLocation: quote.sourceLocation });
   return Object.freeze({
@@ -105,12 +111,65 @@ export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
       return Object.freeze({
         preSolved: Object.freeze(difficulty === 'hard' ? [] : [hint]),
         frequency: difficulty === 'easy' ? frequency : Object.freeze([]),
-        patterns: difficulty === 'easy' ? PATTERNS : Object.freeze([]),
+        patterns: difficulty === 'easy' ? patterns : Object.freeze([]),
       });
     },
     reveal(){return {text:quote.text,attribution};},
     check(candidate: string): { solved: false } | { solved: true; attribution: Attribution } {
-      return isCorrectSolution(ciphertext, candidate, mapping) ? { solved: true, attribution } : { solved: false };
+      return isCorrectSolution(ciphertext, candidate, mapping, profile) ? { solved: true, attribution } : { solved: false };
     },
   });
+}
+
+/** Explicit, versioned Polish inputs. No default catalog until editorial approval. */
+export interface PolishDailyConfig {
+  readonly epoch: string;
+  readonly datasetVersion: string;
+  readonly scheduleVersion: string;
+  readonly keywordPoolVersion: string;
+  readonly catalog: readonly Quotation[];
+  readonly schedule: readonly string[];
+  readonly keywords: readonly string[];
+  /** Reviewed Polish assistance strings supplied by the locale layer. */
+  readonly patterns: readonly string[];
+}
+
+export function polishDailySeed(date:string,quoteId:string):string {
+  dailySeed(date,quoteId); // Preserve Gregorian and ID validation.
+  return JSON.stringify(['cryptoquote-cipher-v1','pl',date,quoteId]);
+}
+
+/** Validate the whole schedule once, snapshot its inputs, then resolve by UTC date. */
+export function createPolishDailyResolver(config:PolishDailyConfig):(date?:string)=>DailyPuzzle {
+  dailySeed(config.epoch,'calendar');
+  for(const version of [config.datasetVersion,config.scheduleVersion,config.keywordPoolVersion]){
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(version))throw new TypeError('Invalid version token');
+  }
+  const byId=new Map<string,Quotation>();
+  for(const record of config.catalog){
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.id)||byId.has(record.id))throw new RangeError('Invalid or duplicate quotation ID');
+    const text=normalizeText(record.text,POLISH_ALPHABET);
+    let count=0;
+    for(const c of text){
+      if(foldLetter(c,POLISH_ALPHABET)!==undefined){count++;continue;}
+      if(!/^[0-9\x20-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E\u2018\u2019\u201A\u201C\u201D\u201E\u2013\u2014\u2026]$/u.test(c))throw new RangeError('Unsupported Polish puzzle character');
+    }
+    if(!count)throw new RangeError('Quotation has no enciphered letters');
+    byId.set(record.id,Object.freeze({...record,text}));
+  }
+  const schedule=[...config.schedule];
+  if(!schedule.length||schedule.length!==byId.size||new Set(schedule).size!==schedule.length||schedule.some(id=>!byId.has(id)))throw new RangeError('Schedule must contain every quotation exactly once');
+  const keywords=Object.freeze([...config.keywords]);
+  if(!keywords.length)throw new RangeError('Keyword pool is empty');
+  for(const word of keywords)keywordAlphabet(word,POLISH_ALPHABET);
+  const patterns=Object.freeze([...config.patterns]);
+  const epoch=Date.parse(config.epoch+'T00:00:00.000Z');
+  const versions=['pl',config.scheduleVersion,config.datasetVersion,config.keywordPoolVersion];
+  return (date=utcDate())=>{
+    dailySeed(date,'calendar');
+    const day=Math.round((Date.parse(date+'T00:00:00.000Z')-epoch)/DAY_MS);
+    const quote=byId.get(schedule[mod(day,schedule.length)]!)!;
+    const id=[...versions,quote.id,date].join(':');
+    return buildDaily(quote,date,id,polishDailySeed(date,quote.id),keywords,POLISH_ALPHABET,patterns);
+  };
 }
