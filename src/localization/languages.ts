@@ -1,3 +1,4 @@
+import {POLISH_PATTERNS} from '../puzzles/polishHints';
 import {ENGLISH_ALPHABET,POLISH_ALPHABET,type AlphabetProfile} from '../engine';
 import {createDailyPuzzle,createPolishDailyResolver,type DailyPuzzle} from '../puzzles';
 import type {Quotation} from '../data';
@@ -14,7 +15,7 @@ const en:LanguageProfile=Object.freeze({id:'en',label:'English',alphabet:ENGLISH
 function developmentPolish():LanguageProfile{
  const fixture:Quotation={id:'dev-example',text:'Zażółć gęślą jaźń! Łódź, źródło i ścieżka.',author:'Przykład testowy',sourceTitle:'Dane testowe',sourceUrl:'https://example.invalid/',sourceLocation:'fixture',publicationYear:1900,reuseBasis:'public-domain-us',reuseNote:'Synthetic development fixture, not a provenance claim'};
  return Object.freeze({id:'pl',label:'Polski',alphabet:POLISH_ALPHABET,resolve:createPolishDailyResolver({
-  epoch:'2027-01-01',datasetVersion:'dev-data-v1',scheduleVersion:'dev-schedule-v1',keywordPoolVersion:'dev-keywords-v1',catalog:[fixture],schedule:[fixture.id],keywords:['SZYFR','ŻÓŁĆ','MYŚL'],patterns:[]
+  epoch:'2027-01-01',datasetVersion:'dev-data-v1',scheduleVersion:'dev-schedule-v1',keywordPoolVersion:'dev-keywords-v1',catalog:[fixture],schedule:[fixture.id],keywords:['SZYFR','ŻÓŁĆ','MYŚL'],patterns:POLISH_PATTERNS
  })});
 }
 // Vite statically removes the development branch from production builds.

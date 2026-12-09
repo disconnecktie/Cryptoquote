@@ -10,7 +10,7 @@ type Messages=Omit<typeof en,'levels'|'difficultyDescriptions'>&{levels:Record<D
 const pl:Messages={
  language:'Język',subtitle:'Odszyfruj cytat, litera po literze.',daily:'Zagadka dnia',start:'Rozpocznij zagadkę',clear:'Wyczyść',undo:'Cofnij',redo:'Ponów',reset:'Resetuj',statistics:'Statystyki',tracker:'Tabela podstawień',analysis:'Analiza liter',ready:'Gotowy na dzisiejsze wyzwanie?',startDescription:'Cytat i wskazówki pojawią się po rozpoczęciu.',instructions:'Wybierz literę i wpisz odpowiedź. Takie same litery zmienią się jednocześnie, a kursor przejdzie do następnego pustego pola.',help:'Jak grać',difficulty:'Poziom trudności',timer:'Czas rozwiązywania',quotation:'Zaszyfrowany cytat',keyboard:'Klawiatura ekranowa',enter:'Wpisz ',encrypted:'Zaszyfrowana litera ',guess:', odpowiedź ',blank:'pusta',hint:', wskazówka',trackerLetter:'Podstawienie ',preview:'Wersja deweloperska — wyłącznie cytat testowy',incorrect:'Wszystkie litery wpisane. Niektóre podstawienia są niepoprawne.',selected:'Wybrana zaszyfrowana litera ',select:'Wybierz literę, aby rozpocząć.',
  levels:{easy:'łatwy',medium:'średni',hard:'trudny'},
- difficultyDescriptions:{easy:'Jedna odsłonięta litera i analiza częstotliwości liter.',medium:'Jedna odsłonięta litera na początek.',hard:'Bez wskazówek. Tylko Ty i zaszyfrowany cytat.'}
+ difficultyDescriptions:{easy:'Jedna odsłonięta litera, analiza częstotliwości, typowe polskie wzorce i wskazówki kontekstowe.',medium:'Jedna odsłonięta litera na początek.',hard:'Bez wskazówek. Tylko Ty i zaszyfrowany cytat.'}
 };
 // Draft Polish copy; fluent review is required before production enablement.
 export const messages:Readonly<Record<LanguageId,Messages>>={en,pl};

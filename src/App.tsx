@@ -22,6 +22,7 @@ import { nextBlankOccurrence } from './puzzles/experience';
 import { PlayerHelp, firstVisit, rememberHelp } from './components/PlayerHelp';
 import { nextContextHint, HINT_COOLDOWN_MS, hintWaitSeconds } from './puzzles/hints';
 import type { ContextHint } from './puzzles/hints';
+import { nextPolishContextHint } from './puzzles/polishHints';
 const levels:Difficulty[]=['easy','medium','hard'];
 const descriptions:Record<Difficulty,string>={
   easy:'One solved letter, letter frequency analysis, common English patterns, and contextual help.',
@@ -95,13 +96,13 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
   const finished=solved||revealed;
   const blocked=pending!==null||confirmReveal;
   const assistance=daily.assistance(play.difficulty);
-  const canCoach=language.id==='en'&&started&&!finished&&!blocked&&!help&&play.difficulty==='easy';
+  const canCoach=started&&!finished&&!blocked&&!help&&play.difficulty==='easy';
   const activeHint=canCoach&&coach?.guesses===play.guesses&&coach.hint.message?coach.hint:null;
   function requestHint(){
     const now=Date.now();
     if(!canCoach||hintWaitSeconds(usageRef.current.availableAt,now)>0)return;
     const seen=usageRef.current.seen;
-    const hint=nextContextHint(daily.puzzle.ciphertext,daily.reveal().text,play.guesses,seen);
+    const hint=(language.id==='pl'?nextPolishContextHint:nextContextHint)(daily.puzzle.ciphertext,daily.reveal().text,play.guesses,seen);
     setCoach({hint,guesses:play.guesses});
     const next={count:usageRef.current.count+1,availableAt:now+HINT_COOLDOWN_MS,seen:hint.kind==='fallback'?[]:[...seen,hint.id].slice(-512)};
     usageRef.current=next;
@@ -176,7 +177,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
       {confirmReveal&&<section className="difficulty-confirm reveal-confirm" aria-label={ui.revealLabel}><h3>{ui.revealTitle}</h3><p>{ui.revealBody}</p><div className="actions"><button onClick={()=>setConfirmReveal(false)}>{ui.cancel}</button><button onClick={()=>{setRevealed(true);setConfirmReveal(false);setMessage('');}}>{ui.revealAnswer}</button></div></section>}
       <div inert={blocked}>
       {!revealed&&<><p id="instructions">{t.instructions}</p>
-      {language.id==='en'&&play.difficulty==='easy'&&!finished&&<section className="hint-coach" aria-label="Contextual assistance"><div className="hint-controls"><button type="button" aria-label="I'm Stuck" aria-describedby="hint-availability" disabled={!canCoach||waitSeconds>0} onClick={requestHint}>{waitSeconds>0?'Next clue in '+waitSeconds+'s':"I'm Stuck"}</button><small id="hint-availability">{usage.count} requested today{waitSeconds>0?' · Wait '+waitSeconds+' seconds':' · Ready'}</small></div><div role="status" aria-live="polite" className="hint-message">{activeHint?<><strong>{activeHint.kind==='fallback'?'Try another approach':'Try this clue'}</strong><p>{activeHint.message}</p></>:<p>Get a clue based on your current guesses, without revealing the answer.</p>}</div>{activeHint&&<button type="button" className="hint-dismiss" onClick={()=>setCoach(current=>current?{...current,hint:{...current.hint,message:'',letters:[],wordIndex:undefined}}:null)} aria-label="Dismiss clue">×</button>}</section>}
+      {play.difficulty==='easy'&&!finished&&<section className="hint-coach" aria-label={ui.coachLabel}><div className="hint-controls"><button type="button" aria-label={ui.stuck} aria-describedby="hint-availability" disabled={!canCoach||waitSeconds>0} onClick={requestHint}>{waitSeconds>0?interpolate(ui.nextClue,{seconds:String(waitSeconds)}):ui.stuck}</button><small id="hint-availability">{interpolate(ui.requested,{count:String(usage.count)})}{waitSeconds>0?interpolate(ui.wait,{seconds:String(waitSeconds)}):ui.coachReady}</small></div><div role="status" aria-live="polite" className="hint-message">{activeHint?<><strong>{activeHint.kind==='fallback'?ui.tryAnother:ui.tryClue}</strong><p>{activeHint.message}</p></>:<p>{ui.coachIntro}</p>}</div>{activeHint&&<button type="button" className="hint-dismiss" onClick={()=>setCoach(current=>current?{...current,hint:{...current.hint,message:'',letters:[],wordIndex:undefined}}:null)} aria-label={ui.dismissClue}>×</button>}</section>}
       {solved&&<div className="completion-banner" role="status">{ui.solved} · {levelText(ui.completionDifficulty,play.easiest)}</div>}
       <div ref={quoteRef} className="quotation" role="group" aria-label={t.quotation}>
         {normalizeText(daily.puzzle.ciphertext,profile).split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className={'word'+(activeHint?.wordIndex===i?' hint-word':'')} key={i}>{[...word].map((c,j)=>{
