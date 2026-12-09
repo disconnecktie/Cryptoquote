@@ -1,6 +1,16 @@
 import type {LanguageId} from './languages';
 
 const en = {
+  "coachLabel": "Contextual assistance",
+  "stuck": "I'm Stuck",
+  "nextClue": "Next clue in {seconds}s",
+  "requested": "{count} requested today",
+  "wait": " · Wait {seconds} seconds",
+  "coachReady": " · Ready",
+  "tryAnother": "Try another approach",
+  "tryClue": "Try this clue",
+  "coachIntro": "Get a clue based on your current guesses, without revealing the answer.",
+  "dismissClue": "Dismiss clue",
   "eyebrow": "TELARYN / DAILY PUZZLES",
   "locked": "Difficulty locked. You may only switch to an easier mode.",
   "unlocked": "Choose your difficulty before starting. You can reduce it later, but cannot increase it.",
@@ -88,6 +98,16 @@ const en = {
   "back": "Back to puzzle"
 };
 const pl:typeof en = {
+  "coachLabel": "Wskazówki kontekstowe",
+  "stuck": "Potrzebuję wskazówki",
+  "nextClue": "Następna wskazówka za {seconds} s",
+  "requested": "Liczba wskazówek dzisiaj: {count}",
+  "wait": " · Poczekaj {seconds} s",
+  "coachReady": " · Dostępna",
+  "tryAnother": "Spróbuj innego podejścia",
+  "tryClue": "Wypróbuj tę wskazówkę",
+  "coachIntro": "Uzyskaj wskazówkę na podstawie swoich podstawień, bez ujawniania odpowiedzi.",
+  "dismissClue": "Zamknij wskazówkę",
   "eyebrow": "TELARYN / ZAGADKI DNIA",
   "locked": "Poziom trudności jest zablokowany. Możesz zmienić go tylko na łatwiejszy.",
   "unlocked": "Wybierz poziom trudności przed rozpoczęciem. Później możesz go obniżyć, ale nie podwyższyć.",
@@ -159,10 +179,10 @@ const pl:typeof en = {
   "easy": "Łatwy",
   "medium": "Średni",
   "hard": "Trudny",
-  "easyHelp": "Jedna odsłonięta litera i analiza częstotliwości liter.",
+  "easyHelp": "Jedna odsłonięta litera, analiza częstotliwości, polskie wzorce i wskazówki kontekstowe.",
   "mediumHelp": "Jedna odsłonięta litera.",
   "hardHelp": "Bez wskazówek.",
-  "coachHelp": "Wskazówki kontekstowe dla polskich zagadek są jeszcze w przygotowaniu.",
+  "coachHelp": "Na łatwym poziomie wybierz „Potrzebuję wskazówki”, aby uzyskać pomoc na podstawie swoich podstawień. Wyróżnione litery lub wyrazy wskazują, gdzie szukać. Po każdej wskazówce odczekaj 30 sekund. Wskazówki są zliczane w lokalnych statystykach, ale nie zmieniają podstawień ani czasu rozwiązywania.",
   "difficultyHelp": "Po rozpoczęciu możesz obniżyć poziom trudności, ale nie możesz go podwyższyć. Ujawnienie odpowiedzi kończy dzisiejszą próbę bez rozwiązania.",
   "advanceHelp": "Po wpisaniu nowego poprawnego podstawienia kursor automatycznie przechodzi do następnego pustego pola, pomijając wypełnione pola i wracając na początek po dojściu do końca. Możesz wybrać dowolną literę, aby ją poprawić. Usunięcie lub odrzucenie podstawienia nie przesuwa kursora.",
   "dailyHelp": "Nowa zagadka pojawia się o północy UTC. Odśwież stronę, aby ją otworzyć. Postęp i statystyki pozostają w tej przeglądarce, jeśli pamięć jest dostępna.",
