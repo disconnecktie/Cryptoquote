@@ -1,6 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
-import { ALPHABET } from './engine';
+import { ENGLISH_ALPHABET, foldLetter, normalizeText } from './engine';
+import { letterOccurrences, keyboardRows, puzzleKeyAction } from './puzzles/input';
+// Polish remains disabled until daily catalog, persistence and localization are ready.
+const profile=ENGLISH_ALPHABET;
 import { createDailyPuzzle } from './puzzles';
 import type { Difficulty } from './puzzles';
 import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from './puzzles/play';
@@ -57,7 +60,7 @@ export default function App(){
   const [pending,setPending]=useState<Difficulty|null>(null);
   const [revealed,setRevealed]=useState(restored.session.status==='revealed');
   const [confirmReveal,setConfirmReveal]=useState(false);
-  const occurrences=daily.puzzle.ciphertext.match(/[A-Za-z]/g)?.map(c=>c.toUpperCase())??[];
+  const occurrences=letterOccurrences(daily.puzzle.ciphertext,profile);
   const anchor=occurrences[selectedIndex]===selected?selectedIndex:occurrences.indexOf(selected);
   function selectOccurrence(index:number,moveFocus=false){
     const letter=occurrences[index];
@@ -73,7 +76,7 @@ export default function App(){
     if(letter===selected&&anchor>=0)return;
     setSelected(letter);setSelectedIndex(occurrences.indexOf(letter));
   }
-  const answer=candidate(daily.puzzle.ciphertext,play.guesses);
+  const answer=candidate(daily.puzzle.ciphertext,play.guesses,profile);
   const result=answer===null?{solved:false as const}:daily.check(answer);
   const solved=result.solved&&!revealed;
   const finished=solved||revealed;
@@ -111,7 +114,7 @@ export default function App(){
   function update(next:PlayState){setCoach(null);setPlay(next);setStarted(true);setMessage('');}
   function enter(value:string){
     if(!started||blocked||finished||!selected||help||anchor<0)return;
-    const outcome=assign(play,selected,value);
+    const outcome=assign(play,selected,value,profile);
     setMessage(outcome.error);
     if(outcome.state!==play){
       setCoach(null);setPlay(outcome.state);setStarted(true);
@@ -122,12 +125,14 @@ export default function App(){
     }
   }
   function key(event:KeyboardEvent<HTMLElement>){
-    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle,.hint-coach')||event.altKey||event.ctrlKey||event.metaKey||finished||!selected)return;
-    if(/^[a-z]$/i.test(event.key)){event.preventDefault();enter(event.key.toUpperCase());}
-    else if(event.key==='Backspace'||event.key==='Delete'){event.preventDefault();enter('');}
-    else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
-      event.preventDefault();
-      const next=(anchor+(event.key==='ArrowRight'?1:occurrences.length-1))%occurrences.length;
+    if(help||!started||blocked||(event.target as HTMLElement).closest('.header-controls,footer,.player-help,.theme-picker,.levels,.difficulty-confirm,.stats-toggle,.statistics,.reveal-confirm,.share-result,.next-puzzle,.hint-coach')||finished||!selected||anchor<0)return;
+    const action=puzzleKeyAction({key:event.key,altKey:event.altKey,ctrlKey:event.ctrlKey,metaKey:event.metaKey,isComposing:event.nativeEvent.isComposing,getModifierState:key=>event.getModifierState(key)},profile);
+    if(!action)return;
+    event.preventDefault();
+    if(action.kind==='letter')enter(action.letter);
+    else if(action.kind==='clear')enter('');
+    else {
+      const next=(anchor+action.direction+occurrences.length)%occurrences.length;
       if(next>=0)selectOccurrence(next,true);
     }
   }
@@ -161,8 +166,8 @@ export default function App(){
       {play.difficulty==='easy'&&!finished&&<section className="hint-coach" aria-label="Contextual assistance"><div className="hint-controls"><button type="button" aria-label="I'm Stuck" aria-describedby="hint-availability" disabled={!canCoach||waitSeconds>0} onClick={requestHint}>{waitSeconds>0?'Next clue in '+waitSeconds+'s':"I'm Stuck"}</button><small id="hint-availability">{usage.count} requested today{waitSeconds>0?' · Wait '+waitSeconds+' seconds':' · Ready'}</small></div><div role="status" aria-live="polite" className="hint-message">{activeHint?<><strong>{activeHint.kind==='fallback'?'Try another approach':'Try this clue'}</strong><p>{activeHint.message}</p></>:<p>Get a clue based on your current guesses, without revealing the answer.</p>}</div>{activeHint&&<button type="button" className="hint-dismiss" onClick={()=>setCoach(current=>current?{...current,hint:{...current.hint,message:'',letters:[],wordIndex:undefined}}:null)} aria-label="Dismiss clue">×</button>}</section>}
       {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
       <div ref={quoteRef} className="quotation" role="group" aria-label="Encrypted quotation">
-        {daily.puzzle.ciphertext.split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className={'word'+(activeHint?.wordIndex===i?' hint-word':'')} key={i}>{[...word].map((c,j)=>{
-          const encrypted=c.toUpperCase();if(!/^[A-Z]$/.test(encrypted))return <span className="punct" key={j}>{c}</span>;
+        {normalizeText(daily.puzzle.ciphertext,profile).split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className={'word'+(activeHint?.wordIndex===i?' hint-word':'')} key={i}>{[...word].map((c,j)=>{
+          const encrypted=foldLetter(c,profile);if(encrypted===undefined)return <span className="punct" key={j}>{c}</span>;
           const occurrence=tileIndex++;
           const locked=play.locked.some(h=>h.encrypted===encrypted);
           return <button key={j} data-occurrence={occurrence} className={'tile'+(anchor===occurrence?' cursor':'')+(selected===encrypted?' selected':'')+(locked?' locked':'')+(activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?' hint-letter':'')} aria-label={'Encrypted '+encrypted+', guess '+(play.guesses[encrypted]??'blank')+(locked?', hint':'')} aria-description={activeHint?.wordIndex===i||activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?'Referenced by the current clue':undefined} aria-pressed={selected===encrypted} onFocus={()=>selectOccurrence(occurrence)} onClick={()=>selectOccurrence(occurrence)}><span className="guess">{play.guesses[encrypted]??'_'}</span><span className="encrypted">{encrypted}</span></button>;
@@ -171,12 +176,12 @@ export default function App(){
       <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>Undo</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>Redo</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');setSelectedIndex(-1);}}>Reset</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?'All letters entered. Some substitutions are still incorrect.':selected?'Selected encrypted letter '+selected:'Select a letter to begin.')}</p>
       {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult theme={theme} achievement={achievement({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date).current)!}/></section>}
-      {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={anchor<0} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={anchor<0} onClick={()=>enter('')}>Clear</button></div></div>}
+      {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label="On-screen keyboard">{keyboardRows(profile).map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={anchor<0} aria-label={'Enter '+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={anchor<0} onClick={()=>enter('')}>Clear</button></div></div>}
       </>}
       {revealed&&<section className="success revealed-result" aria-label="Solution revealed"><h2>Solution revealed</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Today's attempt ended without a solve. A new puzzle arrives at midnight UTC.</p></section>}
       </div></>}
     </section>
-    {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...ALPHABET].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} disabled={!occurrences.includes(c)} onClick={()=>selectFromTracker(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
+    {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>Substitution tracker</h2><div className="tracker" role="group" aria-label="Substitution tracker">{[...profile.letters].map(c=><button key={c} aria-label={'Tracker '+c+', guess '+(play.guesses[c]??'blank')} aria-pressed={selected===c} className={selected===c?'selected':''} disabled={!occurrences.includes(c)} onClick={()=>selectFromTracker(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>Letter analysis</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}
     </aside>}</div>
     <footer><nav aria-label="Cryptoquote links"><button onClick={()=>setHelp('about')}>About</button><a href="/">Built with Telaryn</a></nav><p>Progress saved on this browser when storage is available · New puzzles at midnight UTC (reload to refresh)</p></footer>
