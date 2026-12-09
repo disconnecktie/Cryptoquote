@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { foldLetter, normalizeText } from './engine';
 import { languages, defaultLanguage, readLanguage, rememberLanguage, type LanguageProfile } from './localization/languages';
 import { messages } from './localization/messages';
+import { interfaceCopy, interpolate } from './localization/interfaceCopy';
 import { letterOccurrences, keyboardRows, puzzleKeyAction } from './puzzles/input';
 import type { Difficulty } from './puzzles';
 import { assign, candidate, changeDifficulty, newPlay, undo, redo, reset } from './puzzles/play';
@@ -39,6 +40,8 @@ export default function App(){
 function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageChange:(next:LanguageProfile)=>void}){
   const profile=language.alphabet;
   const t=messages[language.id];
+  const ui=interfaceCopy[language.id];
+  const levelText=(template:string,level:Difficulty)=>interpolate(template,{level:t.levels[level]});
   const [help,setHelp]=useState<'help'|'about'|null>(()=>firstVisit()?'help':null);
   function closeHelp(){if(help==='help')rememberHelp();setHelp(null);}
   const [theme,setTheme]=useState(readTheme);
@@ -47,7 +50,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
     try { localStorage.setItem(THEME_KEY,theme); } catch { /* preference remains in memory */ }
   },[theme]);
   const [daily]=useState(()=>language.resolve());
-  const [restored]=useState(()=>{try{return loadSession(daily,window.localStorage,profile);}catch{return {session:freshSession(daily,profile),warning:'Local storage is unavailable. Progress may not survive a reload.'};}});
+  const [restored]=useState(()=>{try{return loadSession(daily,window.localStorage,profile);}catch{return {session:freshSession(daily,profile),warning:ui.storageUnavailable};}});
   const [play,setPlay]=useState(restored.session.play);
   const [selected,setSelected]=useState(restored.session.selected);
   const [selectedIndex,setSelectedIndex]=useState<number>(()=>restored.session.selectedIndex??-1);
@@ -114,7 +117,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
     latest.current={...latest.current,elapsedMs:ms};
     let ok=false;
     try {ok=saveSession(daily,window.localStorage,latest.current,profile);}catch{/* storage getter may throw */}
-    if(!ok)setStorageWarning('Local storage is unavailable. Progress may not survive a reload.');
+    if(!ok)setStorageWarning(ui.storageUnavailable);
   }
   const clock=useActiveClock(restored.session.elapsedMs,started&&!finished&&!help&&!blocked,persist);
   useEffect(()=>{
@@ -125,7 +128,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
   function enter(value:string){
     if(!started||blocked||finished||!selected||help||anchor<0)return;
     const outcome=assign(play,selected,value,profile);
-    setMessage(outcome.error);
+    setMessage(outcome.errorCode==='invalid'?ui.invalidLetter:outcome.errorCode==='locked'?ui.lockedLetter:outcome.errorCode==='self'?ui.selfLetter:outcome.errorCode==='conflict'?interpolate(ui.conflict,{plain:value,encrypted:outcome.conflict??''}):'');
     if(outcome.state!==play){
       setCoach(null);setPlay(outcome.state);setStarted(true);
       if(value){
@@ -149,52 +152,52 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
   function choose(level:Difficulty){
     if(finished||blocked||level===play.difficulty)return;
     if(!started){setPlay(newPlay(level,[]));setMessage('');return;}
-    if(levels.indexOf(level)>levels.indexOf(play.difficulty)){setMessage('Harder modes are unavailable after starting this puzzle.');return;}
+    if(levels.indexOf(level)>levels.indexOf(play.difficulty)){setMessage(ui.harder);return;}
     setPending(level);
   }
   function confirmDifficulty(){
     if(!pending)return;
     update(changeDifficulty(play,pending,daily.assistance(pending).preSolved));
     setPending(null);
-    setMessage('Difficulty reduced. Nonconflicting guesses retained; completion uses the easiest mode.');
+    setMessage(ui.reduced);
   }
   let tileIndex=0;
   return <main className="shell" onKeyDown={key}>
-    <header className="site-header"><div><p className="eyebrow">TELARYN / DAILY PUZZLES</p><h1>Cryptoquote</h1>{language.id==='pl'&&<p role="status">{t.preview}</p>}<p className="subtitle">{t.subtitle}</p></div><div className="header-controls">{languages.length>1&&<label>{t.language} <select aria-label={t.language} value={language.id} onChange={event=>{const next=languages.find(p=>p.id===event.target.value);if(next&&next!==language){persist(clock.read());onLanguageChange(next);}}}>{languages.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}<button className="stats-toggle" onClick={()=>setHelp('help')}>{t.help}</button><ThemePicker theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>{t.statistics}</button></div></header>
-    {finished&&<NextPuzzle date={daily.puzzle.date}/>}
-    {storageWarning&&<p className="storage-warning" role="status">{storageWarning}</p>}
+    <header className="site-header"><div><p className="eyebrow">{ui.eyebrow}</p><h1>Cryptoquote</h1>{language.id==='pl'&&<p role="status">{t.preview}</p>}<p className="subtitle">{t.subtitle}</p></div><div className="header-controls">{languages.length>1&&<label className="language-picker">{t.language} <select aria-label={t.language} value={language.id} onChange={event=>{const next=languages.find(p=>p.id===event.target.value);if(next&&next!==language){persist(clock.read());onLanguageChange(next);}}}>{languages.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>}<button className="stats-toggle" onClick={()=>setHelp('help')}>{t.help}</button><ThemePicker language={language.id} theme={theme} onChange={setTheme}/><button className="stats-toggle" aria-expanded={showStats} onClick={()=>setShowStats(v=>!v)}>{t.statistics}</button></div></header>
+    {finished&&<NextPuzzle language={language.id} date={daily.puzzle.date}/>}
+    {storageWarning&&<p className="storage-warning" role="status">{storageWarning===interfaceCopy.en.storageCorrupt?ui.storageCorrupt:storageWarning===interfaceCopy.en.storageUnavailable?ui.storageUnavailable:storageWarning}</p>}
     {showStats&&<Statistics profile={profile} records={[...history,{...snapshot,elapsedMs:clock.display}]} today={daily.puzzle.date}/>}
     <div className="workspace"><section className="panel game" aria-labelledby="puzzle-title">
       <div className="puzzle-top"><div><h2 id="puzzle-title">{t.daily}</h2><p>{daily.puzzle.date} · UTC</p>{started&&<p className="timer" aria-label={t.timer}>{formatTime(clock.display)}</p>}</div><div className="levels" role="group" aria-label={t.difficulty}>{levels.map(level=><button key={level} aria-pressed={play.difficulty===level} disabled={finished||blocked||(started&&levels.indexOf(level)>levels.indexOf(play.difficulty))} onClick={()=>choose(level)}>{t.levels[level]}</button>)}</div></div>
       <p className="difficulty-description">{language.id==='en'?descriptions[play.difficulty]:t.difficultyDescriptions[play.difficulty]}</p>
-      <p className="difficulty-lock">{started?'Difficulty locked. You may only switch to an easier mode.':'Choose your difficulty before starting. You can reduce it later, but cannot increase it.'}</p>
+      <p className="difficulty-lock">{started?ui.locked:ui.unlocked}</p>
       {!started?<div className="start-panel"><h3>{t.ready}</h3><p>{t.startDescription}</p><button className="primary-action" onClick={()=>{setPlay(newPlay(play.difficulty,daily.assistance(play.difficulty).preSolved));setStarted(true);}}>{t.start}</button></div>:<>
-      {pending&&<section className="difficulty-confirm" aria-label="Confirm difficulty reduction"><h3>Reduce difficulty to {pending}?</h3><p>Additional assistance will be revealed. Compatible guesses will be retained. Completion counts toward {pending} difficulty, and this change cannot be reversed for today's saved puzzle.</p><div className="actions"><button onClick={()=>setPending(null)}>Cancel</button><button className="primary-action" onClick={confirmDifficulty}>Switch to {pending}</button></div></section>}
-      {confirmReveal&&<section className="difficulty-confirm reveal-confirm" aria-label="Confirm solution reveal"><h3>Reveal today's solution?</h3><p>This ends today's attempt permanently. It will not count as a solve, earn a streak, or qualify for a time record.</p><div className="actions"><button onClick={()=>setConfirmReveal(false)}>Cancel</button><button onClick={()=>{setRevealed(true);setConfirmReveal(false);setMessage('');}}>Reveal answer</button></div></section>}
+      {pending&&<section className="difficulty-confirm" aria-label={ui.reduceLabel}><h3>{levelText(ui.reduceTitle,pending)}</h3><p>{levelText(ui.reduceBody,pending)}</p><div className="actions"><button onClick={()=>setPending(null)}>{ui.cancel}</button><button className="primary-action" onClick={confirmDifficulty}>{levelText(ui.switchLevel,pending)}</button></div></section>}
+      {confirmReveal&&<section className="difficulty-confirm reveal-confirm" aria-label={ui.revealLabel}><h3>{ui.revealTitle}</h3><p>{ui.revealBody}</p><div className="actions"><button onClick={()=>setConfirmReveal(false)}>{ui.cancel}</button><button onClick={()=>{setRevealed(true);setConfirmReveal(false);setMessage('');}}>{ui.revealAnswer}</button></div></section>}
       <div inert={blocked}>
       {!revealed&&<><p id="instructions">{t.instructions}</p>
       {language.id==='en'&&play.difficulty==='easy'&&!finished&&<section className="hint-coach" aria-label="Contextual assistance"><div className="hint-controls"><button type="button" aria-label="I'm Stuck" aria-describedby="hint-availability" disabled={!canCoach||waitSeconds>0} onClick={requestHint}>{waitSeconds>0?'Next clue in '+waitSeconds+'s':"I'm Stuck"}</button><small id="hint-availability">{usage.count} requested today{waitSeconds>0?' · Wait '+waitSeconds+' seconds':' · Ready'}</small></div><div role="status" aria-live="polite" className="hint-message">{activeHint?<><strong>{activeHint.kind==='fallback'?'Try another approach':'Try this clue'}</strong><p>{activeHint.message}</p></>:<p>Get a clue based on your current guesses, without revealing the answer.</p>}</div>{activeHint&&<button type="button" className="hint-dismiss" onClick={()=>setCoach(current=>current?{...current,hint:{...current.hint,message:'',letters:[],wordIndex:undefined}}:null)} aria-label="Dismiss clue">×</button>}</section>}
-      {solved&&<div className="completion-banner" role="status">Puzzle solved! · {play.easiest} difficulty</div>}
+      {solved&&<div className="completion-banner" role="status">{ui.solved} · {levelText(ui.completionDifficulty,play.easiest)}</div>}
       <div ref={quoteRef} className="quotation" role="group" aria-label={t.quotation}>
         {normalizeText(daily.puzzle.ciphertext,profile).split(/(\s+)/).map((word,i)=>/^\s+$/.test(word)?null:<span className={'word'+(activeHint?.wordIndex===i?' hint-word':'')} key={i}>{[...word].map((c,j)=>{
           const encrypted=foldLetter(c,profile);if(encrypted===undefined)return <span className="punct" key={j}>{c}</span>;
           const occurrence=tileIndex++;
           const locked=play.locked.some(h=>h.encrypted===encrypted);
-          return <button key={j} data-occurrence={occurrence} className={'tile'+(anchor===occurrence?' cursor':'')+(selected===encrypted?' selected':'')+(locked?' locked':'')+(activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?' hint-letter':'')} aria-label={t.encrypted+encrypted+t.guess+(play.guesses[encrypted]??t.blank)+(locked?t.hint:'')} aria-description={activeHint?.wordIndex===i||activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?'Referenced by the current clue':undefined} aria-pressed={selected===encrypted} onFocus={()=>selectOccurrence(occurrence)} onClick={()=>selectOccurrence(occurrence)}><span className="guess">{play.guesses[encrypted]??'_'}</span><span className="encrypted">{encrypted}</span></button>;
+          return <button key={j} data-occurrence={occurrence} className={'tile'+(anchor===occurrence?' cursor':'')+(selected===encrypted?' selected':'')+(locked?' locked':'')+(activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?' hint-letter':'')} aria-label={t.encrypted+encrypted+t.guess+(play.guesses[encrypted]??t.blank)+(locked?t.hint:'')} aria-description={activeHint?.wordIndex===i||activeHint?.wordIndex===undefined&&activeHint?.letters.includes(encrypted)?ui.clueReference:undefined} aria-pressed={selected===encrypted} onFocus={()=>selectOccurrence(occurrence)} onClick={()=>selectOccurrence(occurrence)}><span className="guess">{play.guesses[encrypted]??'_'}</span><span className="encrypted">{encrypted}</span></button>;
         })}</span>)}
       </div>
-      <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>{t.undo}</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>{t.redo}</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');setSelectedIndex(-1);}}>{t.reset}</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>Reveal solution</button>}</div>
+      <div className="actions"><button disabled={finished||!play.past.length} onClick={()=>update(undo(play))}>{t.undo}</button><button disabled={finished||!play.future.length} onClick={()=>update(redo(play))}>{t.redo}</button><button disabled={finished} onClick={()=>{update(reset(play));setSelected('');setSelectedIndex(-1);}}>{t.reset}</button>{!finished&&<button className="reveal-action" onClick={()=>setConfirmReveal(true)}>{ui.revealSolution}</button>}</div>
       <p role="status" className="feedback">{message||(!solved&&answer!==null?t.incorrect:selected?t.selected+selected:t.select)}</p>
-      {solved&&result.solved&&<section className="success" aria-label="Puzzle completed"><h2>Puzzle solved!</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Completed on {play.easiest} difficulty · {formatTime(clock.display)}</p><ShareResult theme={theme} achievement={achievement({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date,undefined,profile).current)!}/></section>}
+      {solved&&result.solved&&<section className="success" aria-label={ui.completed}><h2>{ui.solved}</h2><p>{answer}</p><p>— {result.attribution.author}, <cite>{result.attribution.sourceTitle}</cite></p><a href={result.attribution.sourceUrl} target="_blank" rel="noreferrer">{ui.source}</a><p>{levelText(ui.completedDifficulty,play.easiest)} · {formatTime(clock.display)}</p><ShareResult theme={theme} achievement={achievement({...snapshot,elapsedMs:clock.display},summarize([...history,snapshot],daily.puzzle.date,undefined,profile).current)!}/></section>}
       {!finished&&<div className="keyboard-dock"><div className="keyboard" role="group" aria-label={t.keyboard}>{keyboardRows(profile).map(row=><div className="key-row" key={row}>{[...row].map(c=><button key={c} disabled={anchor<0} aria-label={t.enter+c} onClick={()=>enter(c)}>{c}</button>)}</div>)}<button className="erase" disabled={anchor<0} onClick={()=>enter('')}>{t.clear}</button></div></div>}
       </>}
-      {revealed&&<section className="success revealed-result" aria-label="Solution revealed"><h2>Solution revealed</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">Quotation source</a><p>Today's attempt ended without a solve. A new puzzle arrives at midnight UTC.</p></section>}
+      {revealed&&<section className="success revealed-result" aria-label={ui.revealed}><h2>{ui.revealed}</h2><p>{daily.reveal().text}</p><p>— {daily.reveal().attribution.author}, <cite>{daily.reveal().attribution.sourceTitle}</cite></p><a href={daily.reveal().attribution.sourceUrl} target="_blank" rel="noreferrer">{ui.source}</a><p>{ui.revealedBody}</p></section>}
       </div></>}
     </section>
     {started&&!revealed&&<aside inert={blocked} className="tools"><section className="panel"><h2>{t.tracker}</h2><div className="tracker" role="group" aria-label={t.tracker}>{[...profile.letters].map(c=><button key={c} aria-label={t.trackerLetter+c+t.guess+(play.guesses[c]??t.blank)} aria-pressed={selected===c} className={selected===c?'selected':''} disabled={!occurrences.includes(c)} onClick={()=>selectFromTracker(c)}><span>{c}</span><strong>{play.guesses[c]??'·'}</strong></button>)}</div></section>
     {play.difficulty==='easy'&&<section className="panel"><h2>{t.analysis}</h2><div className="frequency">{assistance.frequency.map(f=><span key={f.letter}>{f.letter}: {f.count}</span>)}</div><ul>{assistance.patterns.map(p=><li key={p}>{p}</li>)}</ul></section>}
     </aside>}</div>
-    <footer><nav aria-label="Cryptoquote links"><button onClick={()=>setHelp('about')}>About</button><a href="/">Built with Telaryn</a></nav><p>Progress saved on this browser when storage is available · New puzzles at midnight UTC (reload to refresh)</p></footer>
-    {help&&<PlayerHelp kind={help} onClose={closeHelp}/>}
+    <footer><nav aria-label={ui.links}><button onClick={()=>setHelp('about')}>{ui.about}</button><a href="/">{ui.built}</a></nav><p>{ui.footer}</p></footer>
+    {help&&<PlayerHelp language={language.id} kind={help} onClose={closeHelp}/>}
   </main>;
 }
