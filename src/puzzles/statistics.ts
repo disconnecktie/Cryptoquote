@@ -1,6 +1,7 @@
 import {createDailyPuzzle} from './daily';
-import type {Difficulty} from './daily';
-import {decodeSession,STORAGE_PREFIX} from './storage';
+import type {Difficulty,DailyPuzzle} from './daily';
+import { ENGLISH_ALPHABET, type AlphabetProfile } from '../engine';
+import {decodeSession,storagePrefix,storageKey} from './storage';
 import type {SavedSession} from './storage';
 export const DIFFICULTIES:readonly Difficulty[]=['easy','medium','hard'];
 const day=86400000;
@@ -11,27 +12,30 @@ export function formatTime(ms:number):string{
  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
 }
 export interface Summary {started:number;solved:number;rate:number;current:number;longest:number;best:number|null;average:number|null;hintCount:number;averageHints:number|null;}
-export function readHistory(storage:Pick<Storage,'length'|'key'|'getItem'>,today:string):SavedSession[]{
+export function readHistory(storage:Pick<Storage,'length'|'key'|'getItem'>,today:string,profile:AlphabetProfile=ENGLISH_ALPHABET,puzzleForDate?:(date:string)=>DailyPuzzle):SavedSession[]{
+ if(profile.id==='pl'&&!puzzleForDate)throw new TypeError('Polish history requires a Polish daily puzzle resolver');
+ const resolve=puzzleForDate??createDailyPuzzle;
+ const prefix=storagePrefix(profile);
  const records:SavedSession[]=[];
  for(let i=0;i<storage.length;i++){
   const key=storage.key(i);
-  if(!key?.startsWith(STORAGE_PREFIX))continue;
+  if(!key?.startsWith(prefix))continue;
   const date=key.slice(-10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today)continue;
   try{
-   const daily=createDailyPuzzle(date);
-   if(key!==STORAGE_PREFIX+daily.puzzle.id)continue;
+   const daily=resolve(date);
+   if(key!==storageKey(daily,profile))continue;
    const raw=storage.getItem(key);
-   const record=raw===null?null:decodeSession(raw,daily);
+   const record=raw===null?null:decodeSession(raw,daily,profile);
    if(record?.started)records.push(record);
   }catch{/* Ignore unrelated or invalid records. */}
  }
  return records;
 }
-export function summarize(records:readonly SavedSession[],today:string,difficulty?:Difficulty):Summary{
+export function summarize(records:readonly SavedSession[],today:string,difficulty?:Difficulty,profile:AlphabetProfile=ENGLISH_ALPHABET):Summary{
  // One result per UTC date. Live record appended last supersedes saved copy.
  const unique=new Map<string,SavedSession>();
- for(const r of records)if(r.started&&r.date<=today)unique.set(r.date,r);
+ for(const r of records)if((r.language??'en')===profile.id&&r.started&&r.date<=today)unique.set(r.date,r);
  const relevant=[...unique.values()].filter(r=>!difficulty||r.play.easiest===difficulty);
  const solved=relevant.filter(r=>r.status==='solved');
  const dates=solved.map(r=>dayNumber(r.date)).sort((a,b)=>a-b);
