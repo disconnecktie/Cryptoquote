@@ -22,7 +22,7 @@ export interface PuzzleKey {
   readonly ctrlKey:boolean;
   readonly metaKey:boolean;
   readonly isComposing:boolean;
-  getModifierState(key:string):boolean;
+  getModifierState(key:'AltGraph'):boolean;
 }
 export type PuzzleKeyAction={kind:'letter';letter:string}|{kind:'clear'}|{kind:'move';direction:-1|1};
 
