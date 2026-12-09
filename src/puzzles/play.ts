@@ -14,12 +14,13 @@ const letter = (s:string, profile:AlphabetProfile) => s.length===1 && profile.le
 export function newPlay(difficulty:Difficulty, locked:readonly Substitution[]):PlayState {
   return {guesses:Object.fromEntries(locked.map(h=>[h.encrypted,h.plain])),past:[],future:[],difficulty,easiest:difficulty,locked};
 }
-export function assign(state:PlayState, encrypted:string, plain:string, profile:AlphabetProfile=ENGLISH_ALPHABET): {state:PlayState; error:string} {
-  if (!letter(encrypted,profile) || (plain!==''&&!letter(plain,profile))) return {state,error:profile.id==='en'?'Use letters A–Z.':'Use letters from the puzzle alphabet.'};
-  if (state.locked.some(h=>h.encrypted===encrypted)) return {state,error:'This letter is provided by the hint.'};
-  if (encrypted===plain) return {state,error:'A letter cannot substitute for itself.'};
+export type AssignmentError='invalid'|'locked'|'self'|'conflict';
+export function assign(state:PlayState, encrypted:string, plain:string, profile:AlphabetProfile=ENGLISH_ALPHABET): {state:PlayState; error:string; errorCode?:AssignmentError; conflict?:string} {
+  if (!letter(encrypted,profile) || (plain!==''&&!letter(plain,profile))) return {state,errorCode:'invalid',error:profile.id==='en'?'Use letters A–Z.':'Use letters from the puzzle alphabet.'};
+  if (state.locked.some(h=>h.encrypted===encrypted)) return {state,errorCode:'locked',error:'This letter is provided by the hint.'};
+  if (encrypted===plain) return {state,errorCode:'self',error:'A letter cannot substitute for itself.'};
   const conflict=Object.keys(state.guesses).find(k=>k!==encrypted&&plain!==''&&state.guesses[k]===plain);
-  if(conflict) return {state,error:plain+' is already assigned to '+conflict+'.'};
+  if(conflict) return {state,errorCode:'conflict',conflict,error:plain+' is already assigned to '+conflict+'.'};
   if((state.guesses[encrypted]??'')===plain) return {state,error:''};
   const guesses={...state.guesses};
   if(plain) guesses[encrypted]=plain; else delete guesses[encrypted];

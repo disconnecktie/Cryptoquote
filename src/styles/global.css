@@ -183,3 +183,8 @@ footer nav button { font-size:inherit; }
 /* The active occurrence is distinct from other matching substitutions. */
 .tile.cursor {outline:2px solid var(--accent);outline-offset:2px;scroll-margin-block:80px 200px;}
 .tile.cursor:focus-visible {outline:3px dashed var(--text);outline-offset:2px;}
+
+.language-picker {display:flex;align-items:center;gap:6px;font-size:.82rem;}
+.language-picker select {font:inherit;color:var(--text);background:var(--control);border:1px solid var(--border);border-radius:6px;min-height:44px;padding:5px 9px;max-width:100%;}
+.language-picker select:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+@media (min-width: 1000px) {html[lang=pl] .tracker {grid-template-columns:repeat(8,minmax(0,1fr));}}
