@@ -1,5 +1,6 @@
-/** English ASCII monoalphabetic substitution, plaintext -> ciphertext. */
-export const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** Alphabet-aware monoalphabetic substitution, plaintext -> ciphertext. */
+import { ENGLISH_ALPHABET, type AlphabetProfile, normalizeText, foldLetter } from './alphabet';
+export const ALPHABET = ENGLISH_ALPHABET.letters;
 export type CipherMapping = Readonly<Record<string, string>>;
 
 /** FNV-1a over UTF-16 code units. Stable, non-cryptographic seed hash. */
@@ -22,23 +23,23 @@ function seededRandom(seed: string): () => number {
   };
 }
 
-export function isValidMapping(value: unknown): value is CipherMapping {
+export function isValidMapping(value: unknown, profile: AlphabetProfile = ENGLISH_ALPHABET): value is CipherMapping {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const keys = Reflect.ownKeys(value);
-  if (keys.length !== ALPHABET.length) return false;
+  if (keys.length !== profile.letters.length) return false;
   const outputs = new Set<string>();
-  for (const letter of ALPHABET) {
+  for (const letter of profile.letters) {
     const descriptor = Object.getOwnPropertyDescriptor(value, letter);
     if (!descriptor || !('value' in descriptor)) return false;
     const target: unknown = descriptor.value;
-    if (typeof target !== 'string' || !/^[A-Z]$/.test(target) || target === letter || outputs.has(target)) return false;
+    if (typeof target !== 'string' || target.length !== 1 || !profile.letters.includes(target) || target === letter || outputs.has(target)) return false;
     outputs.add(target);
   }
   return true;
 }
 
-function requireMapping(mapping: unknown): asserts mapping is CipherMapping {
-  if (!isValidMapping(mapping)) throw new TypeError('Expected a complete A-Z bijection without self-mappings');
+function requireMapping(mapping: unknown, profile: AlphabetProfile): asserts mapping is CipherMapping {
+  if (!isValidMapping(mapping, profile)) throw new TypeError('Expected a complete alphabet bijection without self-mappings');
 }
 
 /**
@@ -46,49 +47,51 @@ function requireMapping(mapping: unknown): asserts mapping is CipherMapping {
  * Bounded retries; a nonzero rotation provides a valid fallback.
  * Not intended for cryptographic security.
  */
-export function generateMapping(seed: string): CipherMapping {
+export function generateMapping(seed: string, profile: AlphabetProfile = ENGLISH_ALPHABET): CipherMapping {
   if (typeof seed !== 'string' || seed.length === 0) throw new TypeError('Seed must be a nonempty string');
   const random = seededRandom(seed);
   let shuffled: string[] = [];
   for (let attempt = 0; attempt < 128; attempt++) {
-    shuffled = [...ALPHABET];
+    shuffled = [...profile.letters];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
-    if (shuffled.every((letter, i) => letter !== ALPHABET[i])) {
-      return Object.freeze(Object.fromEntries([...ALPHABET].map((letter, i) => [letter, shuffled[i]!])));
+    if (shuffled.every((letter, i) => letter !== profile.letters[i])) {
+      return Object.freeze(Object.fromEntries([...profile.letters].map((letter, i) => [letter, shuffled[i]!])));
     }
   }
-  const shift = 1 + Math.floor(random() * 25);
-  return Object.freeze(Object.fromEntries([...ALPHABET].map((letter, i) => [letter, ALPHABET[(i + shift) % 26]!])));
+  const shift = 1 + Math.floor(random() * (profile.letters.length - 1));
+  return Object.freeze(Object.fromEntries([...profile.letters].map((letter, i) => [letter, profile.letters[(i + shift) % profile.letters.length]!])));
 }
 
-function substitute(text: string, mapping: CipherMapping): string {
-  return text.replace(/[A-Za-z]/g, letter => {
-    const target = mapping[letter.toUpperCase()]!;
-    return letter === letter.toLowerCase() ? target.toLowerCase() : target;
-  });
+function substitute(text: string, mapping: CipherMapping, profile: AlphabetProfile): string {
+  return [...normalizeText(text, profile)].map(letter => {
+    const upper = foldLetter(letter, profile);
+    if (upper === undefined) return letter;
+    const target = mapping[upper]!;
+    return letter === upper ? target : target.toLowerCase();
+  }).join('');
 }
 
-export function encrypt(text: string, mapping: CipherMapping): string {
-  requireMapping(mapping);
-  return substitute(text, mapping);
+export function encrypt(text: string, mapping: CipherMapping, profile: AlphabetProfile = ENGLISH_ALPHABET): string {
+  requireMapping(mapping, profile);
+  return substitute(text, mapping, profile);
 }
 
-export function invertMapping(mapping: CipherMapping): CipherMapping {
-  requireMapping(mapping);
-  return Object.freeze(Object.fromEntries([...ALPHABET].map(letter => [mapping[letter]!, letter])));
+export function invertMapping(mapping: CipherMapping, profile: AlphabetProfile = ENGLISH_ALPHABET): CipherMapping {
+  requireMapping(mapping, profile);
+  return Object.freeze(Object.fromEntries([...profile.letters].map(letter => [mapping[letter]!, letter])));
 }
 
-export function decrypt(text: string, mapping: CipherMapping): string {
-  return substitute(text, invertMapping(mapping));
+export function decrypt(text: string, mapping: CipherMapping, profile: AlphabetProfile = ENGLISH_ALPHABET): string {
+  return substitute(text, invertMapping(mapping, profile), profile);
 }
 
-/** Check a complete textual solution, ignoring ASCII letter case only. */
-export function isCorrectSolution(ciphertext: string, candidate: string, mapping: CipherMapping): boolean {
-  const foldAscii = (text: string) => text.replace(/[a-z]/g, letter => letter.toUpperCase());
-  return foldAscii(decrypt(ciphertext, mapping)) === foldAscii(candidate);
+/** Check a complete textual solution, ignoring only supported letter case. */
+export function isCorrectSolution(ciphertext: string, candidate: string, mapping: CipherMapping, profile: AlphabetProfile = ENGLISH_ALPHABET): boolean {
+  const fold = (text: string) => [...normalizeText(text, profile)].map(letter => foldLetter(letter, profile) ?? letter).join('');
+  return fold(decrypt(ciphertext, mapping, profile)) === fold(candidate);
 }
 
 /**
@@ -106,11 +109,11 @@ export function dailySeed(date: string, quoteId: string): string {
 /** Classical keyed alphabets: K1 plaintext, K2 ciphertext, K3 shared, K4 distinct. */
 export type KeyedMethod = 'K1' | 'K2' | 'K3' | 'K4';
 
-export function keywordAlphabet(keyword: string): string {
-  if (typeof keyword !== 'string' || !/^[A-Za-z]+$/.test(keyword)) {
-    throw new TypeError('Keyword must contain only ASCII letters');
-  }
-  return [...new Set(keyword.toUpperCase() + ALPHABET)].join('');
+export function keywordAlphabet(keyword: string, profile: AlphabetProfile = ENGLISH_ALPHABET): string {
+  if (typeof keyword !== 'string' || !keyword.length) throw new TypeError('Keyword must contain only supported letters');
+  const letters = [...normalizeText(keyword, profile)].map(letter => foldLetter(letter, profile));
+  if (letters.some(letter => letter === undefined)) throw new TypeError('Keyword must contain only supported letters');
+  return [...new Set(letters.join('') + profile.letters)].join('');
 }
 
 /**
@@ -119,28 +122,28 @@ export function keywordAlphabet(keyword: string): string {
  * Some alphabet pairs have no valid cyclic alignment, so reject those
  * explicitly rather than silently switching to an unrelated cipher.
  */
-export function generateKeyedMapping(seed: string, method: KeyedMethod, keyword: string, secondKeyword?: string): CipherMapping {
+export function generateKeyedMapping(seed: string, method: KeyedMethod, keyword: string, secondKeyword?: string, profile: AlphabetProfile = ENGLISH_ALPHABET): CipherMapping {
   if (typeof seed !== 'string' || !seed.length) throw new TypeError('Seed must be a nonempty string');
-  const keyed = keywordAlphabet(keyword);
+  const keyed = keywordAlphabet(keyword, profile);
   let plain: string;
   let cipher: string;
   switch (method) {
-    case 'K1': plain = keyed; cipher = ALPHABET; break;
-    case 'K2': plain = ALPHABET; cipher = keyed; break;
+    case 'K1': plain = keyed; cipher = profile.letters; break;
+    case 'K2': plain = profile.letters; cipher = keyed; break;
     case 'K3': plain = keyed; cipher = keyed; break;
     case 'K4':
       if (secondKeyword === undefined) throw new TypeError('K4 requires a second keyword');
-      plain = keyed; cipher = keywordAlphabet(secondKeyword);
+      plain = keyed; cipher = keywordAlphabet(secondKeyword, profile);
       if (plain === cipher) throw new RangeError('K4 requires distinct keyed alphabets');
       break;
     default: throw new TypeError('Unknown keyed cipher method');
   }
   const random = seededRandom(JSON.stringify(['keyed-v1', seed, method, plain, cipher]));
-  const start = Math.floor(random() * 26);
-  for (let i = 0; i < 26; i++) {
-    const offset = (start + i) % 26;
-    const mapping = Object.fromEntries([...plain].map((letter, j) => [letter, cipher[(j + offset) % 26]!]));
-    if (isValidMapping(mapping)) return Object.freeze(mapping);
+  const start = Math.floor(random() * profile.letters.length);
+  for (let i = 0; i < profile.letters.length; i++) {
+    const offset = (start + i) % profile.letters.length;
+    const mapping = Object.fromEntries([...plain].map((letter, j) => [letter, cipher[(j + offset) % profile.letters.length]!]));
+    if (isValidMapping(mapping, profile)) return Object.freeze(mapping);
   }
   throw new RangeError('No fixed-point-free alignment for these keyed alphabets');
 }
@@ -150,10 +153,10 @@ export function generateKeyedMapping(seed: string, method: KeyedMethod, keyword:
  * The ordered keyword pool is part of the versioned compatibility contract.
  * Retry incompatible alignments; K3 guarantees a keyed, valid fallback.
  */
-export function generateDailyMapping(seed: string, keywords: readonly string[]): CipherMapping {
+export function generateDailyMapping(seed: string, keywords: readonly string[], profile: AlphabetProfile = ENGLISH_ALPHABET): CipherMapping {
   if (typeof seed !== 'string' || !seed.length) throw new TypeError('Seed must be a nonempty string');
   if (!Array.isArray(keywords) || !keywords.length) throw new TypeError('At least one keyword is required');
-  const pool = [...new Map(keywords.map(word => [keywordAlphabet(word), word])).values()];
+  const pool = [...new Map(keywords.map(word => [keywordAlphabet(word, profile), word])).values()];
   const random = seededRandom(JSON.stringify(['daily-keyed-v1', seed]));
   const methods: KeyedMethod[] = pool.length > 1 ? ['K1', 'K2', 'K3', 'K4'] : ['K1', 'K2', 'K3'];
   const start = Math.floor(random() * methods.length);
@@ -163,11 +166,11 @@ export function generateDailyMapping(seed: string, keywords: readonly string[]):
   for (let i = 0; i < methods.length; i++) {
     const method = methods[(start + i) % methods.length]!;
     try {
-      return generateKeyedMapping(seed, method, first, second);
+      return generateKeyedMapping(seed, method, first, second, profile);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
     }
   }
   // K3 with a nonzero shift always succeeds, even with a one-word pool.
-  return generateKeyedMapping(seed, 'K3', first);
+  return generateKeyedMapping(seed, 'K3', first, undefined, profile);
 }
