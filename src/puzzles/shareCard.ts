@@ -2,9 +2,12 @@ import type {SavedSession} from './storage';
 import type {Difficulty} from './daily';
 import type {Theme} from '../components/ThemePicker';
 import {formatTime} from './statistics';
+import {shareCopy,streakLabel} from '../localization/shareCopy';
+import type {LanguageId} from '../localization/languages';
 
 export type CardFormat = 'story' | 'feed';
 export interface Achievement {
+ readonly language?:LanguageId;
  readonly date:string;
  readonly difficulty:Difficulty;
  readonly status:'solved';
@@ -15,7 +18,7 @@ export const CARD_DIMENSIONS = {story:{width:1080,height:1920},feed:{width:1080,
 export const CARD_URL='telaryn.app/cryptoquote/';
 export function achievement(session:SavedSession,streak:number):Achievement|null {
  if(!session.started||session.status!=='solved')return null;
- return {date:session.date,difficulty:session.play.easiest,status:'solved',
+ return {...(session.language==='pl'?{language:'pl' as const}:{}),date:session.date,difficulty:session.play.easiest,status:'solved',
   elapsedMs:Number.isSafeInteger(session.elapsedMs)&&session.elapsedMs>0?session.elapsedMs:0,
   streak:Number.isSafeInteger(streak)&&streak>0?streak:0};
 }
@@ -26,15 +29,16 @@ const palettes={
 } as const;
 /** Allowlisted achievement fields only: no quotation, author, guesses or ciphertext enter the renderer. */
 export function cardLabels(result:Achievement){
- return {date:result.date+' · UTC',difficulty:result.difficulty.toUpperCase(),state:'CHALLENGE COMPLETED',
- time:result.elapsedMs>0?formatTime(result.elapsedMs):'Not recorded',
- streak:result.streak>1?result.streak+' DAY STREAK':result.streak===1?'1 DAY STREAK':'',url:CARD_URL};
+ const language=result.language==='pl'?'pl':'en',copy=shareCopy[language];
+ return {date:result.date+' · UTC',difficulty:copy.levels[result.difficulty],state:copy.state,
+ time:result.elapsedMs>0?formatTime(result.elapsedMs):copy.unknownTime,
+ streak:streakLabel(result.streak,language),url:CARD_URL};
 }
 export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:CardFormat,theme:Theme):void{
  const {width,height}=CARD_DIMENSIONS[format];canvas.width=width;canvas.height=height;
  const context=canvas.getContext('2d');if(!context)throw new Error('Image rendering unavailable');
  const ctx:CanvasRenderingContext2D=context;
- const p=palettes[theme],labels=cardLabels(result);
+ const p=palettes[theme],labels=cardLabels(result),copy=shareCopy[result.language==='pl'?'pl':'en'];
  const gradient=ctx.createLinearGradient(0,0,width,height);gradient.addColorStop(0,p.bg);gradient.addColorStop(1,p.end);
  ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);
  const story=format==='story';
@@ -48,10 +52,10 @@ export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:Card
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
  }
  ctx.strokeStyle=p.line;ctx.lineWidth=2;ctx.strokeRect(45,45,width-90,height-90);
- text('TELARYN  /  DAILY PUZZLES',center,top,30,p.accent,650);
+ text(copy.eyebrow,center,top,30,p.accent,650);
  text('Cryptoquote',center,top+108,102,p.ink,750);
  text(labels.date,center,top+185,35,p.muted);
- const tiles='SOLVED';
+ const tiles=copy.tiles;
  for(let i=0;i<tiles.length;i++){
   const x=114+i*144;panel(x,top+251,132,148,p.tile,p.accent,14);
   text(tiles[i]!,x+66,top+325,77,p.tileInk,750);
@@ -59,20 +63,20 @@ export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:Card
  text(labels.state,center,top+465,32,p.accent,700);
  const metricsY=top+531;
  panel(110,metricsY,410,238,p.panel,p.line);panel(560,metricsY,410,238,p.panel,p.line);
- text('DIFFICULTY',315,metricsY+53,29,p.muted,600);
+ text(copy.difficulty,315,metricsY+53,29,p.muted,600);
  text(labels.difficulty,315,metricsY+149,72,p.accent,750,350);
- text('SOLVE TIME',765,metricsY+53,29,p.muted,600);
+ text(copy.solveTime,765,metricsY+53,29,p.muted,600);
  text(labels.time,765,metricsY+149,result.elapsedMs>0?76:44,p.ink,750,350);
  if(labels.streak)text(labels.streak,center,top+850,52,p.accent,750);
  const footer=story?top+1080:top+985;
  ctx.beginPath();ctx.moveTo(200,footer-90);ctx.lineTo(880,footer-90);ctx.strokeStyle=p.line;ctx.stroke();
- text('Think you can beat me?',center,footer,52,p.ink,750);
- text('A new challenge every day.',center,footer+67,34,p.muted);
+ text(copy.challenge,center,footer,52,p.ink,750);
+ text(copy.daily,center,footer+67,34,p.muted);
  panel(122,footer+115,836,94,p.tile,p.accent,18);
  text(labels.url,center,footer+162,40,p.tileInk,650);
 }
 export async function makeCard(result:Achievement,format:CardFormat,theme:Theme):Promise<File>{
  const canvas=document.createElement('canvas');drawCard(canvas,result,format,theme);
  const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('PNG export unavailable')),'image/png'));
- return new File([blob],'cryptoquote-'+result.date+'-'+format+'.png',{type:'image/png'});
+ return new File([blob],'cryptoquote-'+(result.language==='pl'?'pl-':'')+result.date+'-'+format+'.png',{type:'image/png'});
 }
