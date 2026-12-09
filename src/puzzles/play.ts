@@ -1,4 +1,5 @@
 import type { Difficulty, Substitution } from './daily';
+import { ENGLISH_ALPHABET, normalizeText, foldLetter, type AlphabetProfile } from '../engine';
 export type Guesses = Readonly<Record<string,string>>;
 export interface PlayState {
   readonly guesses: Guesses;
@@ -9,12 +10,12 @@ export interface PlayState {
   readonly locked: readonly Substitution[];
 }
 const rank = {easy:0,medium:1,hard:2};
-const letter = (s:string) => /^[A-Z]$/.test(s);
+const letter = (s:string, profile:AlphabetProfile) => s.length===1 && profile.letters.includes(s);
 export function newPlay(difficulty:Difficulty, locked:readonly Substitution[]):PlayState {
   return {guesses:Object.fromEntries(locked.map(h=>[h.encrypted,h.plain])),past:[],future:[],difficulty,easiest:difficulty,locked};
 }
-export function assign(state:PlayState, encrypted:string, plain:string): {state:PlayState; error:string} {
-  if (!letter(encrypted) || (plain!==''&&!letter(plain))) return {state,error:'Use letters A–Z.'};
+export function assign(state:PlayState, encrypted:string, plain:string, profile:AlphabetProfile=ENGLISH_ALPHABET): {state:PlayState; error:string} {
+  if (!letter(encrypted,profile) || (plain!==''&&!letter(plain,profile))) return {state,error:profile.id==='en'?'Use letters A–Z.':'Use letters from the puzzle alphabet.'};
   if (state.locked.some(h=>h.encrypted===encrypted)) return {state,error:'This letter is provided by the hint.'};
   if (encrypted===plain) return {state,error:'A letter cannot substitute for itself.'};
   const conflict=Object.keys(state.guesses).find(k=>k!==encrypted&&plain!==''&&state.guesses[k]===plain);
@@ -45,7 +46,14 @@ export function changeDifficulty(state:PlayState,difficulty:Difficulty,hints:rea
   }
   return {...state,guesses,difficulty,easiest:rank[difficulty]<rank[state.easiest]?difficulty:state.easiest,locked:hints,past:[],future:[]};
 }
-export function candidate(ciphertext:string,guesses:Guesses):string|null {
-  if([...ciphertext.matchAll(/[A-Za-z]/g)].some(m=>!guesses[m[0].toUpperCase()])) return null;
-  return ciphertext.replace(/[A-Za-z]/g,c=>guesses[c.toUpperCase()]!);
+export function candidate(ciphertext:string,guesses:Guesses,profile:AlphabetProfile=ENGLISH_ALPHABET):string|null {
+  const output:string[]=[];
+  for(const c of normalizeText(ciphertext,profile)){
+    const symbol=foldLetter(c,profile);
+    if(symbol===undefined){output.push(c);continue;}
+    const guess=guesses[symbol];
+    if(!guess||!letter(guess,profile))return null;
+    output.push(guess);
+  }
+  return output.join('');
 }
