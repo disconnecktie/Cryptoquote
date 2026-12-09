@@ -31,7 +31,8 @@ describe('Polish achievement sharing',()=>{
    const canvas={width:0,height:0,getContext:()=>context} as unknown as HTMLCanvasElement;
    drawCard(canvas,achievement(solved,3)!,format,theme);
    expect([canvas.width,canvas.height]).toEqual([CARD_DIMENSIONS[format].width,CARD_DIMENSIONS[format].height]);
-   expect(strings).toEqual(expect.arrayContaining(['S','U','K','C','E','Z','ZAGADKA ROZWIĄZANA','POZIOM TRUDNOŚCI','CZAS ROZWIĄZYWANIA','SERIA: 3 DNI']));
+   expect(strings.slice(3,9)).toEqual([... 'SUKCES']);
+   expect(strings).toEqual(expect.arrayContaining(['ZAGADKA ROZWIĄZANA','POZIOM TRUDNOŚCI','CZAS ROZWIĄZYWANIA','SERIA: 3 DNI']));
    expect(strings).not.toContain('CHALLENGE COMPLETED');
   }
  });
