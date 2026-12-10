@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
