@@ -1,23 +1,29 @@
-/* Palette adapted from Telaryn App.css theme definitions. */
+/* Cryptoquote's literary palettes. Keep interactive states distinct from ornament. */
 :root {
- --bg:#11171d; --surface:#19232c; --text:#e8edf1; --muted:#b5c3cd; --control:#263641;
- --panel-border:#34434d; --border:#526571; --accent:#a4c9c2; --active:#28594f;
- --active-border:#a4e6d5; --active-text:#e8edf1; --underline:#82939f; --feedback:#f3d7a5;
+ --bg:#17191d; --surface:#22252b; --text:#f0e9de; --muted:#c0b8ac; --control:#30343b;
+ --panel-border:#45434a; --border:#77716a; --accent:#e3c38a; --active:#e3c38a;
+ --active-border:#e3c38a; --active-text:#211b13; --underline:#a59b8b; --feedback:#f3d7a5;
+ --paper-glow:#3d3325; --shadow:0 12px 32px #0003;
 }
 :root[data-cryptoquote-theme="light"] {
- color-scheme:light; --bg:#e9edf2; --surface:#ffffff; --text:#1d232b; --muted:#5f6874;
- --control:#f3f5f8; --panel-border:#c9d0d9; --border:#a1acba; --accent:#235b9b;
- --active:#235b9b; --active-border:#235b9b; --active-text:#ffffff; --underline:#697684; --feedback:#865d11;
+ color-scheme:light; --bg:#f3eee4; --surface:#fffdf7; --text:#302a24; --muted:#665d51;
+ --control:#f2ece1; --panel-border:#ded2bf; --border:#92816b; --accent:#79521f;
+ --active:#79521f; --active-border:#79521f; --active-text:#fffdf7; --underline:#82745f; --feedback:#86500e;
+ --paper-glow:#e7d9bd; --shadow:0 12px 32px #654c2410;
 }
 :root[data-cryptoquote-theme="kruszynko"] {
- color-scheme:light; --bg:#fff7fa; --surface:#fff7fb; --text:#39212d; --muted:#79475f;
- --control:#fff1f6; --panel-border:#d9a9bf; --border:#d59ab6; --accent:#8b3e65;
+ color-scheme:light; --bg:#fff3f7; --surface:#fffafd; --text:#39212d; --muted:#79475f;
+ --control:#f9e9f0; --panel-border:#e5bfd0; --border:#a66e8a; --accent:#8b3e65;
  --active:#8b3e65; --active-border:#71304f; --active-text:#ffffff; --underline:#9a5274; --feedback:#71304f;
+ --paper-glow:#f2d8e5; --shadow:0 12px 32px #71304f12;
 }
 :root {
   font-family: system-ui, sans-serif;
+  --display-font: Georgia, 'Times New Roman', serif;
   color: var(--text);
   background: var(--bg);
+  background-image: radial-gradient(ellipse at 12% 0%, var(--paper-glow), transparent 55%);
+  min-height:100%;
   color-scheme: dark;
   line-height: 1.45;
   font-synthesis: none;
@@ -27,17 +33,17 @@ body { margin: 0; min-width: 280px; }
 .shell { max-width: 1240px; margin: auto; padding: clamp(12px, 3vw, 32px); }
 header { margin-bottom: 20px; }
 .eyebrow { color: var(--accent); font-size: .68rem; letter-spacing: .13em; margin: 0; }
-h1 { font-size: clamp(1.85rem, 4vw, 2.8rem); line-height: 1.1; margin: 5px 0; letter-spacing: -.035em; }
-h2 { font-size: 1.05rem; margin: 0 0 8px; }
+h1 { font-size: clamp(1.85rem, 4vw, 2.8rem); line-height: 1.1; margin: 5px 0; letter-spacing: -.035em; font-family:var(--display-font); font-weight:600; }
+h2 { font-size: 1.2rem; margin: 0 0 12px; font-family:var(--display-font); font-weight:600; }
 .subtitle { color: var(--muted); margin: 0; font-size: .9rem; }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 300px); gap: 16px; align-items: start; }
-.panel { min-width: 0; padding: 18px; border: 1px solid var(--panel-border); border-radius: 12px; background: var(--surface); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 300px); gap: 20px; align-items: start; }
+.panel { min-width: 0; padding: 18px; border: 1px solid var(--panel-border); border-radius: 14px; background: var(--surface); box-shadow:var(--shadow); }
 .tools { min-width: 0; display: grid; gap: 12px; }
 .puzzle-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .puzzle-top h2 { margin: 0; }
 .puzzle-top p { margin: 3px 0 0; color: var(--muted); font-size: .75rem; }
 #instructions { color: var(--muted); font-size: .85rem; margin: 12px 0 4px; }
-button { font: inherit; color: inherit; background: var(--control); border: 1px solid var(--border); border-radius: 6px; min-height: 44px; padding: 5px 9px; cursor: pointer; }
+button { font: inherit; color: inherit; background: var(--control); border: 1px solid var(--border); border-radius: 8px; min-height: 44px; padding: 5px 9px; cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .levels, .actions { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -45,7 +51,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .levels button[aria-pressed=true], button.selected { color: var(--active-text); border-color: var(--active-border); background: var(--active); box-shadow: inset 0 0 0 1px var(--active-border); }
 .quotation { display: flex; flex-wrap: wrap; gap: 12px 14px; padding: 16px 0; align-items: center; }
 .word { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 1px; }
-.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 32px; height: 49px; padding: 1px; border-radius: 3px; background: transparent; border-color: transparent; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 32px; height: 49px; padding: 1px; border-radius: 6px; background: transparent; border-color: transparent; }
 .tile .guess { width: 100%; text-align: center; border-bottom: 1px solid var(--underline); font-size: 1.15rem; font-weight: 650; line-height: 1.25; }
 .tile.selected { background: var(--active); color: var(--active-text); }
 .tile.selected .encrypted, .tracker button.selected span, .tile.selected.locked .guess { color: var(--active-text); }
@@ -96,7 +102,7 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .levels button:focus-visible { outline: 2px dashed var(--text); outline-offset: 3px; }
 
 /* Theme selectors precede the base rule but have greater specificity. */
-.site-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.site-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:20px; border-bottom:1px solid var(--panel-border); }
 .theme-picker { display:flex; gap:4px; align-items:center; }
 .theme-picker button { display:grid; place-items:center; width:44px; height:44px; padding:0; }
 .theme-picker button[aria-pressed=true] { background:var(--active); color:var(--active-text); border-color:var(--active-border); }
@@ -106,7 +112,7 @@ footer { font-size: .75rem; color: var(--muted); margin: 16px 0; }
 .difficulty-description { color:var(--text); font-size:.9rem; margin:12px 0 4px; }
 .difficulty-lock { color:var(--muted); font-size:.78rem; margin:0 0 12px; }
 .start-panel { padding:clamp(20px,5vw,48px) 12px; text-align:center; border-top:1px solid var(--panel-border); }
-.start-panel h3,.difficulty-confirm h3 { margin:0 0 8px; font-size:1.1rem; }
+.start-panel h3,.difficulty-confirm h3 { margin:0 0 8px; font-family:var(--display-font); font-size:1.4rem; font-weight:600; }
 .start-panel p,.difficulty-confirm p { color:var(--muted); font-size:.9rem; }
 .primary-action { background:var(--active); color:var(--active-text); border-color:var(--active-border); font-weight:700; padding-inline:18px; }
 .difficulty-confirm { border:1px solid var(--active-border); border-radius:8px; padding:16px; margin:12px 0; }
@@ -188,3 +194,40 @@ footer nav button { font-size:inherit; }
 .language-picker select {font:inherit;color:var(--text);background:var(--control);border:1px solid var(--border);border-radius:6px;min-height:44px;padding:5px 9px;max-width:100%;}
 .language-picker select:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
 @media (min-width: 1000px) {html[lang=pl] .tracker {grid-template-columns:repeat(8,minmax(0,1fr));}}
+
+/* A restrained letterpress motif, kept outside the encrypted text and accessible names. */
+.brand-ornament { display:flex; align-items:center; gap:6px; width:88px; margin:10px 0; color:var(--accent); }
+.brand-ornament::before,.brand-ornament::after { content:""; height:1px; background:currentColor; flex:1; opacity:.65; }
+.brand-ornament span { width:7px; height:7px; background:currentColor; transform:rotate(45deg); }
+.site-header .eyebrow { text-transform:uppercase; font-weight:650; }
+.site-header [role=status] { color:var(--muted); font-size:.75rem; margin:5px 0; }
+.game { border-top:3px solid var(--accent); }
+.start-panel { background:linear-gradient(180deg,transparent,var(--control)); border-radius:0 0 10px 10px; }
+.start-panel .brand-ornament { margin:0 auto 20px; }
+.primary-action { box-shadow:0 2px 0 var(--panel-border); }
+.quotation { border-top:1px solid var(--panel-border); border-bottom:1px solid var(--panel-border); margin:14px 0; }
+.tile .guess { font-variant-numeric:tabular-nums; }
+.tile.selected .guess { border-color:currentColor; }
+.keyboard { padding:8px 0; }
+.key-row button { box-shadow:0 2px 0 var(--panel-border); }
+.tracker button { border-radius:7px; }
+.frequency span { border-radius:5px; background:var(--control); padding:3px 6px; }
+.success { background:var(--control); padding:clamp(14px,3vw,24px); }
+.success .literary-quote { font-family:var(--display-font); font-size:clamp(1.3rem,3vw,1.75rem); line-height:1.5; margin:14px 0; overflow-wrap:anywhere; }
+.success .literary-quote::before { content:""; display:block; height:2px; width:36px; background:var(--accent); margin-bottom:14px; }
+.success cite { font-family:var(--display-font); }
+.completion-banner { border-inline-start:3px solid var(--accent); padding:8px 12px; background:var(--control); border-radius:4px; }
+.player-help { box-shadow:0 20px 60px #0004; }
+footer { border-top:1px solid var(--panel-border); padding-top:14px; }
+@media (hover:hover) { button:not(:disabled):hover { border-color:var(--accent); } .tile:not(.selected):hover { background:var(--control); } }
+@media (prefers-reduced-motion:no-preference) {
+ button { transition:background-color .14s ease,border-color .14s ease; }
+ .success { animation:literary-reveal .3s ease-out; }
+ @keyframes literary-reveal { from {opacity:0;transform:translateY(4px);} to {opacity:1;transform:translateY(0);} }
+}
+@media (max-width:760px) {
+ .site-header { padding-bottom:14px; gap:10px; }
+ .header-controls { gap:6px; max-width:100%; }
+ .game { border-top-width:2px; }
+ .quotation { margin:10px 0; }
+}
