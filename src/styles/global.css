@@ -231,3 +231,25 @@ footer { border-top:1px solid var(--panel-border); padding-top:14px; }
  .game { border-top-width:2px; }
  .quotation { margin:10px 0; }
 }
+
+/* Secondary masthead utilities: quieter appearance, unchanged touch targets. */
+.header-controls .language-picker { gap:0; min-width:0; }
+.header-controls .utility-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.header-controls .language-picker select,
+.header-controls .help-toggle {
+  background:transparent; color:var(--muted); border-color:transparent;
+  font-size:.78rem; font-weight:500; min-height:44px; padding-inline:8px;
+}
+.header-controls .language-picker option { background:var(--surface); color:var(--text); }
+.header-controls .help-toggle { text-decoration:underline; text-underline-offset:3px; text-decoration-color:var(--underline); }
+.header-controls .help-toggle:focus-visible,
+.header-controls .language-picker select:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (hover:hover) {
+  .header-controls .help-toggle:hover,.header-controls .language-picker select:hover { color:var(--text); border-color:var(--panel-border); }
+}
+@media (max-width:760px) {
+  .header-controls { width:100%; column-gap:4px; row-gap:2px; }
+  .header-controls .language-picker select,.header-controls .help-toggle { padding-inline:5px; }
+  /* Keep native select text at 16px on touch devices to avoid iOS focus zoom. */
+  .header-controls .language-picker select { font-size:1rem; }
+}
