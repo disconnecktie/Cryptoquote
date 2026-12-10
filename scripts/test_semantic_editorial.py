@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from semantic_editorial import load_candidates, prepare, validate_evaluation, WEIGHTS, balanced_sample
-from run_semantic_editorial import open_checkpoint, run, validate_batch
+from run_semantic_editorial import open_checkpoint, run, validate_batch, ResponseValidationError
 
 
 class SemanticTests(unittest.TestCase):
@@ -87,6 +87,42 @@ class SemanticTests(unittest.TestCase):
         for _ in range(3):
             self.assertEqual(run(self.batches, db, "fixture", "", 1, 1, 100, fake), 0)
         self.assertEqual(len(calls), 2)
+
+    def test_skip_and_explicit_retry(self):
+        db = open_checkpoint(self.root / "test.sqlite")
+        self.addCleanup(db.close)
+        failed = self.batches[0]["batchId"]
+        calls = []
+        def fake(batch, model, key, max_tokens):
+            calls.append(batch["batchId"])
+            if len(calls) == 1:
+                raise ResponseValidationError("Invalid score dimensions",
+                                              {"prompt_tokens": 2, "completion_tokens": 3})
+            return validate_batch(batch, [self.row(c) for c in batch["candidates"]]), {"prompt_tokens": 1, "completion_tokens": 1}
+        self.assertEqual(run(self.batches, db, "fixture", "", 2, 1, 100, fake,
+                             continue_validation_errors=True), 1)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(run(self.batches, db, "fixture", "", 2, 1, 100, fake,
+                             skip_unresolved=True), 0)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(run(self.batches, db, "fixture", "", 1, 1, 100, fake,
+                             retry_ids=[failed]), 0)
+        self.assertEqual(calls.count(failed), 2)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM failures").fetchone()[0], 1)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM batches WHERE state='complete'").fetchone()[0], 2)
+        with self.assertRaises(ValueError):
+            run(self.batches, db, "fixture", "", 1, 1, 100, fake, retry_ids=[failed])
+
+    def test_transport_failure_still_stops(self):
+        db = open_checkpoint(self.root / "test.sqlite")
+        self.addCleanup(db.close)
+        calls = []
+        def fail(batch, *args):
+            calls.append(batch["batchId"])
+            raise RuntimeError("fixture")
+        self.assertEqual(run(self.batches, db, "fixture", "", 2, 1, 100, fail,
+                             continue_validation_errors=True), 1)
+        self.assertEqual(len(calls), 1)
 
     def test_failed_attempt_not_silently_retried(self):
         db = open_checkpoint(self.root / "test.sqlite")
