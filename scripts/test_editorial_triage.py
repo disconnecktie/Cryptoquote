@@ -34,6 +34,10 @@ class TriageTests(unittest.TestCase):
     def test_dialogue(self):
         self.assertIsNone(assess("— Nie ma szczęścia bez wolności i prawdy.", "pl")["exclusion"])
 
+    def test_observed_wolne_lektury_boilerplate(self):
+        sentence = "Utwór opracowany został w ramach projektu Wolne Lektury przez fundację Wolne Lektury."
+        self.assertEqual(assess(sentence, "pl")["exclusion"], "boilerplate")
+
     def test_boilerplate(self):
         self.assertEqual(assess("Fundacja Wolne Lektury udostępnia tekst.", "pl")["exclusion"], "boilerplate")
         self.assertEqual(assess("Project Gutenberg provides this ebook.", "en")["exclusion"], "boilerplate")
