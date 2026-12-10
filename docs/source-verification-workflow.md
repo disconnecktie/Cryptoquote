@@ -11,3 +11,7 @@ The report records SHA-256 of the catalog and each retrieved source, retrieval o
 Manifest metadata is carried forward, not independently verified. Text occurrence does not establish authorship, speaker identity, edition or translator identity, rights eligibility or editorial quality. All attribution, reuse and editorial statuses remain UNREVIEWED. No game files are modified. Subsequent approval must independently check edition/translator rights and attribution, including embedded quotes, introductions, adaptations and modern editorial material.
 
     python -m unittest discover -s scripts -p "test_*.py" -v
+
+## Full inventory validation
+
+User-reported execution: 2,230 of 2,230 queued excerpts matched across 41 source works. All 272 Polish excerpts matched both recorded source hash and recorded paragraph location. The 1,958 English excerpts had neither original hash nor original line range recorded. No missing text or source errors reported. This validates text occurrence only. Local 35-test regression confirmation remains pending.
