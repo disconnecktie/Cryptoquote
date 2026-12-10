@@ -7,18 +7,20 @@ RULES = {
     "pl": {
         "boilerplate": r"^(?:fundacja wolne lektury|tekst opracowany|utwór udostępniony|wydanie elektroniczne|licencja|domena publiczna|przypis (?:redakcyjny|edytorski))\b",
         "heading": r"^(?:rozdział|księga|część|tom)\s+(?:[ivxlcdm]+|\d+|pierwsz\w*|drug\w*|trzeci\w*)\s*[.:]?$",
-        "reflection": r"\b(?:życi\w*|prawd\w*|miłoś\w*|miłości\w*|wolnoś\w*|człowiek\w*|ludzie|ludzko\w*|szczęś\w*|mądroś\w*|nadziej\w*|sumieni\w*|cierpieni\w*|śmier\w*|sprawiedliwoś\w*)\b",
-        "generalization": r"\b(?:każdy|nikt|zawsze|nigdy|wszyscy|człowiek|nie ma|nie można|trzeba|warto|kto|jeżeli)\b",
-        "speech": r"\b(?:powiedział\w*|rzekł\w*|spytał\w*|zapytał\w*|szepnął\w*|odparł\w*|zawołał\w*|dodał\w*|mówił\w*)\b",
-        "context": r"^(?:a on|a ona|wtedy|tymczasem|potem|następnie|wreszcie|ten człowiek|tego dnia|w tej chwili)\b",
+        "reflection": r"\b(?:życi\w*|prawd\w*|miłoś\w*|miłości\w*|wolnoś\w*|ludzko\w*|szczęś\w*|mądroś\w*|nadziej\w*|sumieni\w*|cierpieni\w*|śmier\w*|sprawiedliwoś\w*)\b",
+        "generalization": r"\b(?:każdy|nikt|zawsze|nigdy|wszyscy|nie ma|nie można|trzeba|warto|ktokolwiek|każdemu|każdego)\b",
+        "speech": r"\b(?:powiedział\w*|rzekł\w*|spytał\w*|zapytał\w*|szepnął\w*|odparł\w*|zawołał\w*|dodał\w*|dodawał\w*|mówił\w*|odpowiedział\w*|westchnął\w*|westchnęł\w*|mruknął\w*|mruknęł\w*|krzyknął\w*|krzyknęł\w*)\b",
+        "context": r"\b(?:obok niego|obok niej|obok mnie|ten człowiek|taki człowiek|jakiś człowiek|tego dnia|w tej chwili|panna [a-ząćęłńóśźż]+|pan [a-ząćęłńóśźż]+)\b|^(?:a on|a ona|wtedy|tymczasem|potem|następnie|wreszcie|jeżeli to|gdyby zaś)\b",
+        "narrative": r"\b(?:stał(?:a|o|i|y)?|siedział\w*|leżał\w*|wyszedł\w*|wyszła\w*|wszedł\w*|weszła\w*|usiadł\w*|zdjął\w*|zdjęł\w*|spojrzał\w*|uśmiechnął\w*|umilkł\w*|dotknąwszy|zarost\w*|kapot\w*|młody człowiek|ubogi człowiek)\b",
     },
     "en": {
         "boilerplate": r"^(?:project gutenberg|this ebook|copyright notice|all rights reserved|produced by|transcriber's note|public domain|license terms)\b",
         "heading": r"^(?:chapter|book|part|volume)\s+(?:[ivxlcdm]+|\d+|one|two|three)\s*[.:]?$",
         "reflection": r"\b(?:life|truth|love|freedom|wisdom|happiness|hope|conscience|suffering|death|justice|humanity|courage|virtue)\b",
-        "generalization": r"\b(?:everyone|nobody|always|never|all people|one must|we must|there is no|whoever|if|every)\b",
+        "generalization": r"\b(?:everyone|nobody|always|never|all people|one must|we must|there is no|whoever|every)\b",
         "speech": r"\b(?:said|asked|replied|whispered|exclaimed|answered|added)\b",
-        "context": r"^(?:then|meanwhile|afterwards|at that moment|he then|she then)\b",
+        "context": r"^(?:then|meanwhile|afterwards|at that moment|he then|she then)\b|\b(?:beside him|beside her|that morning|that afternoon|the following day)\b",
+        "narrative": r"\b(?:sat down|stood up|walked into|walked out|entered the room|took off his hat|looked at him|looked at her)\b",
     },
 }
 
@@ -52,6 +54,19 @@ def assess(text, language):
     if re.search(rules["context"], lower):
         score -= 2
         flags.append("context_dependency")
+    # Detect punctuation imbalance without changing the stored excerpt.
+    if (stripped.count("(") != stripped.count(")") or
+            stripped.count("[") != stripped.count("]") or
+            stripped.count('"') % 2 or
+            stripped.count("„") + stripped.count("“") != stripped.count("”")):
+        score -= 2
+        flags.append("possible_unbalanced_punctuation")
+    if re.search(rules["narrative"], lower):
+        score -= 3
+        flags.append("narrative_indicator")
+    if re.search(r"\b\d{3,4}\b|\d\s*%|\b\d+\s*(?:rubli|złotych|dollars|pounds)\b", lower):
+        score -= 1
+        flags.append("specific_numeric_detail")
     if re.search(rules["reflection"], lower):
         score += 3
         flags.append("reflective_vocabulary")
