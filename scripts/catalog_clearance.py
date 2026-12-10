@@ -8,7 +8,7 @@ import re
 import unicodedata
 from collections import Counter
 
-from semantic_editorial import digest, validate_evaluation, RUBRIC_VERSION
+from semantic_editorial import digest, validate_evaluation
 
 
 def read(path):
@@ -78,6 +78,20 @@ def prepare(catalog_path, verification_path):
             raise ValueError("Missing text evidence: " + key)
         if any(e.get(k) != "UNREVIEWED" for k in ("attributionStatus","reuseStatus","editorialStatus")):
             raise ValueError("Unexpected verification status")
+        evaluation = i["evaluation"]
+        semantic = {"id": key, "language": i["language"], "text": c["text"],
+                    "author": c["author"], "sourceTitle": c["sourceTitle"],
+                    "context": c.get("context", "")}
+        semantic["fingerprint"] = digest(semantic)
+        checked = validate_evaluation({k: evaluation[k] for k in ("id","scores","flags","reason")}, semantic)
+        if checked != evaluation or checked["recommendation"] != "SHORTLIST":
+            raise ValueError("Invalid semantic evaluation: " + key)
+        if source["source"]["manifestMetadata"]["author"] != c["author"]:
+            raise ValueError("Source author metadata mismatch: " + key)
+        expected_hash = c.get("sourceSha256")
+        expected_status = "NOT_RECORDED" if not expected_hash else "MATCH" if expected_hash == source["source"]["sourceSha256"] else "CHANGED"
+        if e["sourceHashStatus"] != expected_status:
+            raise ValueError("Inconsistent source hash status: " + key)
         item = {"id": key, "sourceId": source["sourceId"], "candidate": c,
                 "evaluation": i["evaluation"], "language": i["language"], "evidence": e,
                 "disposition": i["disposition"],
@@ -93,6 +107,8 @@ def prepare(catalog_path, verification_path):
             "verificationSha256": hashlib.sha256(verification_path.read_bytes()).hexdigest(),
             "summary": {"sources": len(sources), "candidates": len(entries),
                         "flagged": sum(bool(i["riskFlags"]) for i in entries),
+                        "unflagged": sum(not i["riskFlags"] for i in entries),
+                        "flaggedByLanguage": dict(Counter(i["language"] for i in entries if i["riskFlags"])),
                         "riskFlags": dict(Counter(f for i in entries for f in i["riskFlags"]))},
             "sources": list(sources.values()), "candidates": entries}
 
@@ -114,10 +130,18 @@ def decisions_by_id(rows, expected, field):
 
 
 def apply(packet, decisions):
-    if packet["status"] != "UNREVIEWED" or decisions["packetFingerprint"] != digest(packet):
+    if packet["schemaVersion"] != 1 or decisions["schemaVersion"] != 1 or packet["status"] != "UNREVIEWED" or decisions["packetFingerprint"] != digest(packet):
         raise ValueError("Decision file does not match review packet")
     sources = {s["sourceId"]: s for s in packet["sources"]}
     entries = {i["id"]: i for i in packet["candidates"]}
+    if len(sources) != len(packet["sources"]) or len(entries) != len(packet["candidates"]):
+        raise ValueError("Duplicate packet IDs")
+    for s in sources.values():
+        if s["evidenceFingerprint"] != digest(s["source"]):
+            raise ValueError("Invalid source evidence fingerprint")
+    for i in entries.values():
+        if i["sourceId"] not in sources or i["evidenceFingerprint"] != digest({k:v for k,v in i.items() if k != "evidenceFingerprint"}):
+            raise ValueError("Invalid candidate evidence fingerprint")
     sd = decisions_by_id(decisions["sources"], sources, "sourceId")
     cd = decisions_by_id(decisions["candidates"], entries, "id")
     for s in sd.values():
