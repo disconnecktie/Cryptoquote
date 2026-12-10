@@ -5,7 +5,7 @@ from collections import Counter
 
 RULES = {
     "pl": {
-        "boilerplate": r"^(?:fundacja wolne lektury|tekst opracowany|utwór udostępniony|utwór opracowany został w ramach projektu wolne lektury|wydanie elektroniczne|licencja|domena publiczna|przypis (?:redakcyjny|edytorski))\b",
+        "boilerplate": r"^(?:fundacja wolne lektury|wydawca\b(?=\s*:)|tekst opracowany|utwór udostępniony|utwór opracowany został w ramach projektu wolne lektury|wydanie elektroniczne|licencja|domena publiczna|przypis (?:redakcyjny|edytorski))\b",
         "heading": r"^(?:rozdział|księga|część|tom)\s+(?:[ivxlcdm]+|\d+|pierwsz\w*|drug\w*|trzeci\w*)\s*[.:]?$",
         "reflection": r"\b(?:życi\w*|prawd\w*|miłoś\w*|miłości\w*|wolnoś\w*|ludzko\w*|szczęś\w*|mądroś\w*|nadziej\w*|sumieni\w*|cierpieni\w*|śmier\w*|sprawiedliwoś\w*)\b",
         "generalization": r"\b(?:każdy|nikt|zawsze|nigdy|wszyscy|nie ma|nie można|trzeba|warto|ktokolwiek|każdemu|każdego)\b",
