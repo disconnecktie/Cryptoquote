@@ -1,13 +1,13 @@
 import {test,expect} from '@playwright/test';
 import {foldLetter,POLISH_ALPHABET} from '../../src/engine';
+import {POLISH_BETA_CATALOG} from '../../src/data/polish-beta';
 test('Polish solve exports localized story and feed PNGs',async({page})=>{
  await page.setViewportSize({width:375,height:667});
  await page.addInitScript(()=>{localStorage.setItem('cryptoquote:help:v1','seen');localStorage.setItem('cryptoquote:language:v1','pl');});
- await page.goto('http://127.0.0.1:4174/cryptoquote/');
+ await page.goto('/cryptoquote/');
  const date=await page.locator('.puzzle-top p').first().textContent();
- // Read the visible encrypted letters and use the known synthetic fixture,
- // rather than depending on Vite's import.meta.env in the Node test runner.
- const plain='Zażółć gęślą jaźń! Łódź, źródło i ścieżka.';
+ // Use the real beta catalog, independent of Vite environment flags.
+ const plain=POLISH_BETA_CATALOG[0]!.text;
  const letters=[...plain].map(c=>foldLetter(c,POLISH_ALPHABET)).filter(c=>c!==undefined);
  await page.getByRole('button',{name:'Rozpocznij zagadkę',exact:true}).click();
  const tiles=page.getByRole('group',{name:'Zaszyfrowany cytat'}).getByRole('button');
