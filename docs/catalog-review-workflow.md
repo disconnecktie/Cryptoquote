@@ -15,3 +15,7 @@ Puzzle characteristics are descriptive letter/word statistics, not a calibrated 
 Run tests with:
 
     python -m unittest discover -s scripts -p "test_*.py" -v
+
+## Validation results
+
+User-confirmed local regression suite: 30 tests passed. Full inventory execution reported 5,996 candidates, 2,230 queued (1,958 English and 272 Polish), 1,024 priority, 1,206 standard, 3,766 not selected, no exact duplicate exclusions and one near-duplicate flagged. Default settings: minimum 75, priority 85, no author cap, similarity 0.92. All records remain unreviewed. Source retrieval and attribution/reuse verification are not performed by this builder.
