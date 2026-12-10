@@ -1,0 +1,9 @@
+# Polish rotation v1 — proposed owner-approved release
+
+Twelve quotations: the unchanged deployed beta quotation and eleven additions. Exact historical wording of the eleven additions was checked against independent Wikiźródła transcriptions of the original works, not scans themselves. The catalog records the source and location for each. The two spelling corrections (czem and jakgdyby) receive new IDs with a historical-v1 suffix; other IDs retain original candidate identities. Original authors died in 1941, 1910 and 1925 respectively. Original publication dates are before 1931. This is a US/Polish public-domain rationale for original historical prose, not worldwide legal certification or a claim about modern editorial content. Source links are historical transcriptions, not a license for modern additions.
+
+The rest of the 30-entry shortlist remains outside this release. The full clearance decisions remain unapproved; this narrowly scoped catalog proposal requires explicit owner approval before merge, like the first beta. No claim that the remaining historical comparisons have been completed. Native-speaker interface review remains pending.
+
+Activation: December 12, 2026 UTC. Deploy before activation; if deployment is delayed, move the epoch to a future UTC date and update tests before shipping. Existing dates before activation use the unchanged beta resolver, including saved session identity and ciphertext. The new schedule has twelve entries, wraps after twelve days and does not change English. Do not reorder the published rotation. Future expansions require a separate activation boundary to preserve prior puzzle identities.
+
+Run typecheck, unit tests, build and all Playwright tests before merge. Verify production Polish selection, puzzle, share cards and existing English behavior after Telaryn updates its build pin.
