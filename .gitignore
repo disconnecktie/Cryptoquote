@@ -168,3 +168,10 @@ __pycache__/
 /.polish-verification-cache/
 /source-verification-*.json
 /clearance-*.json
+
+# Local editorial workspace (not production data)
+/workspace/
+/polish-expansion-*.json
+/polish-editorial-benchmark.json
+/test-results/
+/playwright-report/
