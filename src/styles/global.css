@@ -1,21 +1,21 @@
-/* Cryptoquote's literary palettes. Keep interactive states distinct from ornament. */
+/* Shared Telaryn-derived functional colors; literary accents are decorative only. */
 :root {
- --bg:#17191d; --surface:#22252b; --text:#f0e9de; --muted:#c0b8ac; --control:#30343b;
- --panel-border:#45434a; --border:#77716a; --accent:#e3c38a; --active:#e3c38a;
- --active-border:#e3c38a; --active-text:#211b13; --underline:#a59b8b; --feedback:#f3d7a5;
- --paper-glow:#3d3325; --shadow:0 12px 32px #0003;
+ --bg:#11171d; --surface:#19232c; --text:#e8edf1; --muted:#b5c3cd; --control:#263641;
+ --panel-border:#34434d; --border:#526571; --accent:#a4c9c2; --active:#28594f;
+ --active-border:#a4e6d5; --active-text:#e8edf1; --underline:#82939f; --feedback:#f3d7a5;
+ --literary-accent:#d3b480; --paper-glow:#203438; --shadow:0 12px 32px #0003;
 }
 :root[data-cryptoquote-theme="light"] {
- color-scheme:light; --bg:#f3eee4; --surface:#fffdf7; --text:#302a24; --muted:#665d51;
- --control:#f2ece1; --panel-border:#ded2bf; --border:#92816b; --accent:#79521f;
- --active:#79521f; --active-border:#79521f; --active-text:#fffdf7; --underline:#82745f; --feedback:#86500e;
- --paper-glow:#e7d9bd; --shadow:0 12px 32px #654c2410;
+ color-scheme:light; --bg:#e9edf2; --surface:#ffffff; --text:#1d232b; --muted:#5f6874;
+ --control:#f3f5f8; --panel-border:#c9d0d9; --border:#a1acba; --accent:#235b9b;
+ --active:#235b9b; --active-border:#235b9b; --active-text:#ffffff; --underline:#697684; --feedback:#865d11;
+ --literary-accent:#927342; --paper-glow:#dce5ee; --shadow:0 12px 32px #253b5510;
 }
 :root[data-cryptoquote-theme="kruszynko"] {
- color-scheme:light; --bg:#fff3f7; --surface:#fffafd; --text:#39212d; --muted:#79475f;
- --control:#f9e9f0; --panel-border:#e5bfd0; --border:#a66e8a; --accent:#8b3e65;
+ color-scheme:light; --bg:#fff7fa; --surface:#fff7fb; --text:#39212d; --muted:#79475f;
+ --control:#fff1f6; --panel-border:#d9a9bf; --border:#d59ab6; --accent:#8b3e65;
  --active:#8b3e65; --active-border:#71304f; --active-text:#ffffff; --underline:#9a5274; --feedback:#71304f;
- --paper-glow:#f2d8e5; --shadow:0 12px 32px #71304f12;
+ --literary-accent:#aa6183; --paper-glow:#f3dce7; --shadow:0 12px 32px #71304f12;
 }
 :root {
   font-family: system-ui, sans-serif;
@@ -196,12 +196,12 @@ footer nav button { font-size:inherit; }
 @media (min-width: 1000px) {html[lang=pl] .tracker {grid-template-columns:repeat(8,minmax(0,1fr));}}
 
 /* A restrained letterpress motif, kept outside the encrypted text and accessible names. */
-.brand-ornament { display:flex; align-items:center; gap:6px; width:88px; margin:10px 0; color:var(--accent); }
+.brand-ornament { display:flex; align-items:center; gap:6px; width:88px; margin:10px 0; color:var(--literary-accent); }
 .brand-ornament::before,.brand-ornament::after { content:""; height:1px; background:currentColor; flex:1; opacity:.65; }
 .brand-ornament span { width:7px; height:7px; background:currentColor; transform:rotate(45deg); }
 .site-header .eyebrow { text-transform:uppercase; font-weight:650; }
 .site-header [role=status] { color:var(--muted); font-size:.75rem; margin:5px 0; }
-.game { border-top:3px solid var(--accent); }
+.game { border-top:3px solid var(--literary-accent); }
 .start-panel { background:linear-gradient(180deg,transparent,var(--control)); border-radius:0 0 10px 10px; }
 .start-panel .brand-ornament { margin:0 auto 20px; }
 .primary-action { box-shadow:0 2px 0 var(--panel-border); }
@@ -214,7 +214,7 @@ footer nav button { font-size:inherit; }
 .frequency span { border-radius:5px; background:var(--control); padding:3px 6px; }
 .success { background:var(--control); padding:clamp(14px,3vw,24px); }
 .success .literary-quote { font-family:var(--display-font); font-size:clamp(1.3rem,3vw,1.75rem); line-height:1.5; margin:14px 0; overflow-wrap:anywhere; }
-.success .literary-quote::before { content:""; display:block; height:2px; width:36px; background:var(--accent); margin-bottom:14px; }
+.success .literary-quote::before { content:""; display:block; height:2px; width:36px; background:var(--literary-accent); margin-bottom:14px; }
 .success cite { font-family:var(--display-font); }
 .completion-banner { border-inline-start:3px solid var(--accent); padding:8px 12px; background:var(--control); border-radius:4px; }
 .player-help { box-shadow:0 20px 60px #0004; }
