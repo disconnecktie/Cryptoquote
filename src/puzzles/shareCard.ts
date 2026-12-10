@@ -23,9 +23,9 @@ export function achievement(session:SavedSession,streak:number):Achievement|null
   streak:Number.isSafeInteger(streak)&&streak>0?streak:0};
 }
 const palettes={
- dark:{bg:'#17191d',end:'#3d3325',panel:'#22252b',ink:'#f0e9de',muted:'#c0b8ac',accent:'#e3c38a',tile:'#e3c38a',tileInk:'#211b13',line:'#77716a'},
- light:{bg:'#f3eee4',end:'#e7d9bd',panel:'#fffdf7',ink:'#302a24',muted:'#665d51',accent:'#79521f',tile:'#79521f',tileInk:'#fffdf7',line:'#92816b'},
- kruszynko:{bg:'#fff3f7',end:'#f2d8e5',panel:'#fffafd',ink:'#39212d',muted:'#79475f',accent:'#8b3e65',tile:'#8b3e65',tileInk:'#ffffff',line:'#a66e8a'}
+ dark:{bg:'#11171d',end:'#203b3b',panel:'#19232c',ink:'#e8edf1',muted:'#b5c3cd',accent:'#a4c9c2',tile:'#28594f',tileInk:'#e8edf1',line:'#526571',ornament:'#d3b480'},
+ light:{bg:'#e9edf2',end:'#d6e4f4',panel:'#ffffff',ink:'#1d232b',muted:'#5f6874',accent:'#235b9b',tile:'#235b9b',tileInk:'#ffffff',line:'#a1acba',ornament:'#927342'},
+ kruszynko:{bg:'#fff7fa',end:'#f3dce7',panel:'#fff7fb',ink:'#39212d',muted:'#79475f',accent:'#8b3e65',tile:'#8b3e65',tileInk:'#ffffff',line:'#d59ab6',ornament:'#aa6183'}
 } as const;
 /** Allowlisted achievement fields only: no quotation, author, guesses or ciphertext enter the renderer. */
 export function cardLabels(result:Achievement){
@@ -56,9 +56,9 @@ export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:Card
  text('Cryptoquote',center,top+108,102,p.ink,600,900,true);
  text(labels.date,center,top+185,35,p.muted);
  function ornament(y:number){
-  ctx.strokeStyle=p.accent;ctx.lineWidth=2;
+  ctx.strokeStyle=p.ornament;ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(center-94,y);ctx.lineTo(center-16,y);ctx.moveTo(center+16,y);ctx.lineTo(center+94,y);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(center,y-8);ctx.lineTo(center+8,y);ctx.lineTo(center,y+8);ctx.lineTo(center-8,y);ctx.closePath();ctx.fillStyle=p.accent;ctx.fill();
+  ctx.beginPath();ctx.moveTo(center,y-8);ctx.lineTo(center+8,y);ctx.lineTo(center,y+8);ctx.lineTo(center-8,y);ctx.closePath();ctx.fillStyle=p.ornament;ctx.fill();
  }
  ornament(top+220);
  const tiles=copy.tiles;
