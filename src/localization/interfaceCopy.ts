@@ -186,7 +186,7 @@ const pl:typeof en = {
   "difficultyHelp": "Po rozpoczęciu możesz obniżyć poziom trudności, ale nie możesz go podwyższyć. Ujawnienie odpowiedzi kończy dzisiejszą próbę bez rozwiązania.",
   "advanceHelp": "Po wpisaniu nowego poprawnego podstawienia kursor automatycznie przechodzi do następnego pustego pola, pomijając wypełnione pola i wracając na początek po dojściu do końca. Możesz wybrać dowolną literę, aby ją poprawić. Usunięcie lub odrzucenie podstawienia nie przesuwa kursora.",
   "dailyHelp": "Nowa zagadka pojawia się o północy UTC. Odśwież stronę, aby ją otworzyć. Postęp i statystyki pozostają w tej przeglądarce, jeśli pamięć jest dostępna.",
-  "aboutIntro": "Cryptoquote to bezpłatna codzienna zagadka polegająca na podstawianiu liter. Polska wersja deweloperska zawiera wyłącznie tekst testowy.",
+  "aboutIntro": "Cryptoquote to bezpłatna codzienna zagadka polegająca na podstawianiu liter. Polska wersja beta zawiera na razie jeden historyczny cytat.",
   "version": "Wersja",
   "account": "Konto nie jest wymagane. Postęp i preferencje są zapisywane w przeglądarce, jeśli pamięć jest dostępna.",
   "developed": "Gra powstała niezależnie z wykorzystaniem wspomaganego przez AI systemu zarządzania projektami Telaryn.",
