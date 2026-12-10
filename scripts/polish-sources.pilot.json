@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "prus-lalka-1",
+      "author": "Bolesław Prus",
+      "title": "Lalka, tom pierwszy",
+      "publicationYear": 1890,
+      "authorDeathYear": 1912,
+      "edition": "PIW, wyd. 31, Warszawa 1975; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/lalka-tom-pierwszy.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/lalka-tom-pierwszy.txt"
+    },
+    {
+      "id": "zeromski-przedwiosnie",
+      "author": "Stefan Żeromski",
+      "title": "Przedwiośnie",
+      "publicationYear": 1924,
+      "authorDeathYear": 1925,
+      "edition": "Czytelnik, Warszawa 1976; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/przedwiosnie.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/przedwiosnie.txt"
+    },
+    {
+      "id": "zeromski-elegie",
+      "author": "Stefan Żeromski",
+      "title": "Elegie i inne pisma literackie i społeczne",
+      "publicationYear": 1928,
+      "authorDeathYear": 1925,
+      "edition": "Wydawnictwo J. Mortkowicza, Warszawa 1928; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/elegie-i-inne-pisma-literackie-i-spoleczne.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/elegie-i-inne-pisma-literackie-i-spoleczne.txt"
+    },
+    {
+      "id": "orzeszkowa-milosierdzie",
+      "author": "Eliza Orzeszkowa",
+      "title": "O wpływie nauki na rozwój miłosierdzia",
+      "publicationYear": 1876,
+      "authorDeathYear": 1910,
+      "edition": "Księgarnia Gubrynowicza i Schmidta, Lwów 1876; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/o-wplywie-nauki-na-rozwoj-milosierdzia.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/o-wplywie-nauki-na-rozwoj-milosierdzia.txt"
+    },
+    {
+      "id": "mickiewicz-pan-tadeusz",
+      "author": "Adam Mickiewicz",
+      "title": "Pan Tadeusz",
+      "publicationYear": 1834,
+      "authorDeathYear": 1855,
+      "edition": "Pisma Adama Mickiewicza, Wydanie zupełne, Tom V, Paryż 1860; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/pan-tadeusz.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt"
+    },
+    {
+      "id": "boy-marzenie",
+      "author": "Tadeusz Boy-Żeleński",
+      "title": "Marzenie i pysk",
+      "publicationYear": 1930,
+      "authorDeathYear": 1941,
+      "edition": "Towarzystwo Wydawnicze Rój, Warszawa 1930; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/boy-marzenie-i-pysk.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/boy-marzenie-i-pysk.txt"
+    },
+    {
+      "id": "brzozowski-plomienie",
+      "author": "Stanisław Brzozowski",
+      "title": "Płomienie",
+      "publicationYear": 1908,
+      "authorDeathYear": 1911,
+      "edition": "Wydawnictwo Literackie, Kraków 1956; Wolne Lektury transcription",
+      "sourceUrl": "https://wolnelektury.pl/katalog/lektura/brzozowski-plomienie.html",
+      "rightsEvidence": "Historical original text passes date screening. Library edition page identifies the source edition; consult https://wolnelektury.pl/info/zasady-wykorzystania/ and verify original passage, author dates, edition-specific rights and jurisdiction before approval. Exclude modern editorial material. Collection only, not legal clearance.",
+      "originalLanguage": "pl",
+      "textUrl": "https://wolnelektury.pl/media/book/txt/brzozowski-plomienie.txt"
+    }
+  ]
+}
