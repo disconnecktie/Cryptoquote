@@ -38,6 +38,11 @@ class TriageTests(unittest.TestCase):
         sentence = "Utwór opracowany został w ramach projektu Wolne Lektury przez fundację Wolne Lektury."
         self.assertEqual(assess(sentence, "pl")["exclusion"], "boilerplate")
 
+    def test_publisher_metadata(self):
+        for sentence in ("Wydawca: Fundacja Nowoczesna Polska", "Wydawca : Fundacja Nowoczesna Polska"):
+            self.assertEqual(assess(sentence, "pl")["exclusion"], "boilerplate")
+        self.assertIsNone(assess("Wydawca powinien szanować prawdę.", "pl")["exclusion"])
+
     def test_boilerplate(self):
         self.assertEqual(assess("Fundacja Wolne Lektury udostępnia tekst.", "pl")["exclusion"], "boilerplate")
         self.assertEqual(assess("Project Gutenberg provides this ebook.", "en")["exclusion"], "boilerplate")
