@@ -2,7 +2,7 @@ import type {Quotation} from './quotation';
 import {POLISH_BETA_CATALOG} from './polish-beta';
 
 // Fixed release order; do not reorder an active schedule.
-export const POLISH_ROTATION_EPOCH='2026-12-12';
+export const POLISH_ROTATION_EPOCH='2026-12-11';
 const additions:Quotation[]=[
   {
     "id": "pl-boy-marzenie-3574ffe4626c176ffc45",
