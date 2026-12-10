@@ -1,0 +1,274 @@
+[
+  {
+    "key": "emerson",
+    "ebook": 2944,
+    "author": "Ralph Waldo Emerson",
+    "title": "Essays — First Series",
+    "year": 1841,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2944"
+  },
+  {
+    "key": "thoreau",
+    "ebook": 205,
+    "author": "Henry David Thoreau",
+    "title": "Walden, and On the Duty of Civil Disobedience",
+    "year": 1854,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/205"
+  },
+  {
+    "key": "austen",
+    "ebook": 1342,
+    "author": "Jane Austen",
+    "title": "Pride and Prejudice",
+    "year": 1813,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1342"
+  },
+  {
+    "key": "darwin",
+    "ebook": 1228,
+    "author": "Charles Darwin",
+    "title": "On the Origin of Species (first edition)",
+    "year": 1859,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1228"
+  },
+  {
+    "key": "douglass",
+    "ebook": 23,
+    "author": "Frederick Douglass",
+    "title": "Narrative of the Life of Frederick Douglass, an American Slave",
+    "year": 1845,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/23"
+  },
+  {
+    "key": "wollstonecraft",
+    "ebook": 3420,
+    "author": "Mary Wollstonecraft",
+    "title": "A Vindication of the Rights of Woman",
+    "year": 1792,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/3420"
+  },
+  {
+    "key": "twain",
+    "ebook": 2895,
+    "author": "Mark Twain",
+    "title": "Following the Equator",
+    "year": 1897,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2895"
+  },
+  {
+    "key": "aurelius",
+    "ebook": 6920,
+    "author": "Marcus Aurelius",
+    "title": "Thoughts of Marcus Aurelius (George Long translation)",
+    "year": 1862,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/6920"
+  },
+  {
+    "key": "epictetus",
+    "ebook": 10661,
+    "author": "Epictetus",
+    "title": "A Selection from the Discourses of Epictetus with the Encheiridion (George Long translation)",
+    "year": 1877,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/10661"
+  },
+  {
+    "key": "franklin",
+    "ebook": 148,
+    "author": "Benjamin Franklin",
+    "title": "Autobiography",
+    "year": 1791,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/148"
+  },
+  {
+    "key": "wilde",
+    "ebook": 1017,
+    "author": "Oscar Wilde",
+    "title": "The Soul of Man under Socialism",
+    "year": 1891,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/1017"
+  },
+  {
+    "key": "allen",
+    "ebook": 4507,
+    "author": "James Allen",
+    "title": "As a Man Thinketh",
+    "year": 1903,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/4507"
+  },
+  {
+    "key": "schopenhauer",
+    "ebook": 10741,
+    "author": "Arthur Schopenhauer",
+    "title": "The Wisdom of Life (T. Bailey Saunders translation)",
+    "year": 1890,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/10741"
+  },
+  {
+    "key": "nietzsche",
+    "ebook": 4363,
+    "author": "Friedrich Nietzsche",
+    "title": "Beyond Good and Evil (Helen Zimmern translation)",
+    "year": 1913,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/4363"
+  },
+  {
+    "key": "rochefoucauld",
+    "ebook": 9105,
+    "author": "François de La Rochefoucauld",
+    "title": "Reflections; or Sentences and Moral Maxims",
+    "year": 1871,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/9105"
+  },
+  {
+    "key": "gibran",
+    "ebook": 58585,
+    "author": "Kahlil Gibran",
+    "title": "The Prophet",
+    "year": 1923,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/58585"
+  },
+  {
+    "key": "tagore",
+    "ebook": 6524,
+    "author": "Rabindranath Tagore",
+    "title": "Stray Birds",
+    "year": 1916,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/6524"
+  },
+  {
+    "key": "bacon",
+    "ebook": 575,
+    "author": "Francis Bacon",
+    "title": "Essays or Counsels, Civil and Moral",
+    "year": 1625,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/575"
+  },
+  {
+    "key": "roosevelt",
+    "ebook": 58821,
+    "author": "Theodore Roosevelt",
+    "title": "The Strenuous Life",
+    "year": 1900,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/58821"
+  },
+  {
+    "key": "washington",
+    "ebook": 2376,
+    "author": "Booker T. Washington",
+    "title": "Up from Slavery",
+    "year": 1901,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2376"
+  },
+  {
+    "key": "keller",
+    "ebook": 2397,
+    "author": "Helen Keller",
+    "title": "The Story of My Life",
+    "year": 1903,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2397"
+  },
+  {
+    "key": "nightingale",
+    "ebook": 17366,
+    "author": "Florence Nightingale",
+    "title": "Notes on Nursing",
+    "year": 1859,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/17366"
+  },
+  {
+    "key": "chesterton",
+    "ebook": 11505,
+    "author": "G. K. Chesterton",
+    "title": "All Things Considered",
+    "year": 1908,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/11505"
+  },
+  {
+    "key": "eliot",
+    "ebook": 28289,
+    "author": "George Eliot",
+    "title": "The Essays of George Eliot",
+    "year": 1883,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/28289"
+  },
+  {
+    "key": "stevenson",
+    "ebook": 10761,
+    "author": "Robert Louis Stevenson",
+    "title": "Essays of Robert Louis Stevenson",
+    "year": 1916,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/10761"
+  },
+  {
+    "key": "montaigne",
+    "ebook": 3600,
+    "author": "Michel de Montaigne",
+    "title": "Essays (Charles Cotton translation)",
+    "year": 1877,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/3600"
+  },
+  {
+    "key": "hazlitt",
+    "ebook": 3020,
+    "author": "William Hazlitt",
+    "title": "Table Talk",
+    "year": 1822,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/3020"
+  },
+  {
+    "key": "dubois",
+    "ebook": 408,
+    "author": "W. E. B. Du Bois",
+    "title": "The Souls of Black Folk",
+    "year": 1903,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/408"
+  },
+  {
+    "key": "lubbock",
+    "ebook": 7952,
+    "author": "John Lubbock",
+    "title": "The Pleasures of Life",
+    "year": 1889,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/7952"
+  },
+  {
+    "key": "adams",
+    "ebook": 2044,
+    "author": "Henry Adams",
+    "title": "The Education of Henry Adams",
+    "year": 1918,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/2044"
+  },
+  {
+    "key": "confucius",
+    "ebook": 3330,
+    "author": "Confucius",
+    "title": "The Analects (James Legge translation)",
+    "year": 1861,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/3330"
+  },
+  {
+    "key": "laozi",
+    "ebook": 216,
+    "author": "Laozi",
+    "title": "The Tao Teh King (James Legge translation)",
+    "year": 1891,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/216"
+  },
+  {
+    "key": "sunzi",
+    "ebook": 17405,
+    "author": "Sun Tzu",
+    "title": "The Art of War (Lionel Giles translation)",
+    "year": 1910,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/17405"
+  },
+  {
+    "key": "seneca",
+    "ebook": 56075,
+    "author": "Seneca",
+    "title": "Seneca's Morals (Roger L'Estrange adaptation)",
+    "year": 1678,
+    "sourceUrl": "https://www.gutenberg.org/ebooks/56075"
+  }
+]
