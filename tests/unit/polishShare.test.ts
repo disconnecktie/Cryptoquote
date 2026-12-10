@@ -27,7 +27,7 @@ describe('Polish achievement sharing',()=>{
   for(const format of ['story','feed'] as const)for(const theme of ['dark','light','kruszynko'] as const){
    const strings:string[]=[];
    const noop=()=>{};
-   const context={createLinearGradient:()=>({addColorStop:noop}),fillRect:noop,beginPath:noop,roundRect:noop,fill:noop,stroke:noop,strokeRect:noop,moveTo:noop,lineTo:noop,fillText:(value:string)=>strings.push(value)};
+   const context={createLinearGradient:()=>({addColorStop:noop}),fillRect:noop,beginPath:noop,closePath:noop,roundRect:noop,fill:noop,stroke:noop,strokeRect:noop,moveTo:noop,lineTo:noop,fillText:(value:string)=>strings.push(value)};
    const canvas={width:0,height:0,getContext:()=>context} as unknown as HTMLCanvasElement;
    drawCard(canvas,achievement(solved,3)!,format,theme);
    expect([canvas.width,canvas.height]).toEqual([CARD_DIMENSIONS[format].width,CARD_DIMENSIONS[format].height]);
