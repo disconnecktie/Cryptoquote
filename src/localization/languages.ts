@@ -1,7 +1,7 @@
 import {POLISH_PATTERNS} from '../puzzles/polishHints';
 import {ENGLISH_ALPHABET,POLISH_ALPHABET,type AlphabetProfile} from '../engine';
 import {createDailyPuzzle,createPolishDailyResolver,type DailyPuzzle} from '../puzzles';
-import type {Quotation} from '../data';
+import {POLISH_BETA_CATALOG} from '../data/polish-beta';
 
 export type LanguageId='en'|'pl';
 export interface LanguageProfile {
@@ -12,15 +12,11 @@ export interface LanguageProfile {
 }
 export const LANGUAGE_KEY='cryptoquote:language:v1';
 const en:LanguageProfile=Object.freeze({id:'en',label:'English',alphabet:ENGLISH_ALPHABET,resolve:createDailyPuzzle});
-function developmentPolish():LanguageProfile{
- const fixture:Quotation={id:'dev-example',text:'Zażółć gęślą jaźń! Łódź, źródło i ścieżka.',author:'Przykład testowy',sourceTitle:'Dane testowe',sourceUrl:'https://example.invalid/',sourceLocation:'fixture',publicationYear:1900,reuseBasis:'public-domain-us',reuseNote:'Synthetic development fixture, not a provenance claim'};
- return Object.freeze({id:'pl',label:'Polski',alphabet:POLISH_ALPHABET,resolve:createPolishDailyResolver({
-  epoch:'2027-01-01',datasetVersion:'dev-data-v1',scheduleVersion:'dev-schedule-v1',keywordPoolVersion:'dev-keywords-v1',catalog:[fixture],schedule:[fixture.id],keywords:['SZYFR','ŻÓŁĆ','MYŚL'],patterns:POLISH_PATTERNS
- })});
-}
-// Vite statically removes the development branch from production builds.
-// Never enable this fixture through a URL, local storage or runtime flag.
-export const languages:readonly LanguageProfile[]=Object.freeze(import.meta.env.DEV?[en,developmentPolish()]:[en]);
+const pl:LanguageProfile=Object.freeze({id:'pl',label:'Polski (beta)',alphabet:POLISH_ALPHABET,resolve:createPolishDailyResolver({
+  epoch:'2026-12-10',datasetVersion:'pl-beta-data-v1',scheduleVersion:'pl-beta-schedule-v1',keywordPoolVersion:'pl-beta-keywords-v1',
+  catalog:POLISH_BETA_CATALOG,schedule:POLISH_BETA_CATALOG.map(q=>q.id),keywords:['SZYFR','ŻÓŁĆ','MYŚL'],patterns:POLISH_PATTERNS
+})});
+export const languages:readonly LanguageProfile[]=Object.freeze([en,pl]);
 export function readLanguage(storage:Pick<Storage,'getItem'>,available=languages):LanguageProfile{
  try{const saved=storage.getItem(LANGUAGE_KEY);return available.find(p=>p.id===saved)??en;}catch{return en;}
 }
