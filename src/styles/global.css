@@ -253,3 +253,22 @@ footer { border-top:1px solid var(--panel-border); padding-top:14px; }
   /* Keep native select text at 16px on touch devices to avoid iOS focus zoom. */
   .header-controls .language-picker select { font-size:1rem; }
 }
+
+/* The masthead ornament follows the wordmark, not the subtitle or viewport. */
+.brand-wordmark { display:inline-grid; width:max-content; max-width:100%; }
+.brand-wordmark .brand-ornament { width:100%; margin:5px 0 10px; }
+
+@media (max-width:760px) {
+  /* Deliberate two-row utility layout instead of an uneven flex wrap. */
+  .header-controls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:6px 12px;
+    align-items:center;
+  }
+  .header-controls .language-picker { grid-column:1; grid-row:1; justify-self:start; max-width:100%; }
+  .header-controls .language-picker select { padding-inline-start:0; }
+  .header-controls .help-toggle { grid-column:2; grid-row:1; justify-self:end; padding-inline:9px; }
+  .header-controls .theme-picker { grid-column:1; grid-row:2; justify-self:start; }
+  .header-controls .stats-toggle { grid-column:2; grid-row:2; justify-self:end; padding-inline:9px; }
+}
