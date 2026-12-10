@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 /polish-candidates.json
 /polish-candidates.*.json
 __pycache__/
+/semantic-*.jsonl
+/semantic-*.json
+/semantic-*.sqlite*
