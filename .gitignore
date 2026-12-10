@@ -167,3 +167,4 @@ __pycache__/
 /catalog-review-*.json
 /.polish-verification-cache/
 /source-verification-*.json
+/clearance-*.json
