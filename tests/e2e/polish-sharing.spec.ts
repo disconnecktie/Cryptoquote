@@ -1,13 +1,13 @@
 import {test,expect} from '@playwright/test';
 import {foldLetter,POLISH_ALPHABET} from '../../src/engine';
-import {POLISH_BETA_CATALOG} from '../../src/data/polish-beta';
+import {resolvePolishDaily} from '../../src/localization/languages';
 test('Polish solve exports localized story and feed PNGs',async({page})=>{
  await page.setViewportSize({width:375,height:667});
  await page.addInitScript(()=>{localStorage.setItem('cryptoquote:help:v1','seen');localStorage.setItem('cryptoquote:language:v1','pl');});
  await page.goto('/cryptoquote/');
  const date=await page.locator('.puzzle-top p').first().textContent();
- // Use the real beta catalog, independent of Vite environment flags.
- const plain=POLISH_BETA_CATALOG[0]!.text;
+ // Resolve the visible UTC date using the production schedule.
+ const plain=resolvePolishDaily(date!.slice(0,10)).reveal().text;
  const letters=[...plain].map(c=>foldLetter(c,POLISH_ALPHABET)).filter(c=>c!==undefined);
  await page.getByRole('button',{name:'Rozpocznij zagadkę',exact:true}).click();
  const tiles=page.getByRole('group',{name:'Zaszyfrowany cytat'}).getByRole('button');
