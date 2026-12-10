@@ -3,7 +3,7 @@ import pathlib
 import tempfile
 import unittest
 
-from semantic_editorial import load_candidates, prepare, validate_evaluation, WEIGHTS
+from semantic_editorial import load_candidates, prepare, validate_evaluation, WEIGHTS, balanced_sample
 from run_semantic_editorial import open_checkpoint, run, validate_batch
 
 
@@ -46,6 +46,28 @@ class SemanticTests(unittest.TestCase):
         row["scores"]["standalone"] = True
         with self.assertRaises(ValueError):
             validate_evaluation(row, c)
+
+    def test_v2_rejects_fragments_and_weak_substance(self):
+        c = self.candidates[0]
+        row = self.row(c)
+        row["scores"]["substance"] = 2
+        self.assertEqual(validate_evaluation(row, c)["recommendation"], "BORDERLINE")
+        row["scores"]["substance"] = 4
+        row["scores"]["memorability"] = 2
+        self.assertEqual(validate_evaluation(row, c)["recommendation"], "BORDERLINE")
+        row["flags"] = ["fragment"]
+        self.assertEqual(validate_evaluation(row, c)["recommendation"], "REJECT")
+        row["flags"] = ["possible_duplicate"]
+        with self.assertRaises(ValueError):
+            validate_evaluation(row, c)
+
+    def test_balanced_sample(self):
+        candidates = [{**c, "id": c["id"] + str(i)}
+                      for c in self.candidates for i in range(5)]
+        sample = balanced_sample(candidates, 2)
+        self.assertEqual(len(sample), 4)
+        self.assertEqual(sum(c["language"] == "en" for c in sample), 2)
+        self.assertEqual(sample, balanced_sample(list(reversed(candidates)), 2))
 
     def test_missing_or_wrong_id(self):
         batch = self.batches[0]
