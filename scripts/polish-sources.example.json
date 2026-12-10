@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "sources": [],
+  "fieldGuide": {
+    "id": "unique lowercase ASCII slug",
+    "author": "verified author",
+    "title": "verified original work title",
+    "publicationYear": 1890,
+    "authorDeathYear": 1900,
+    "edition": "exact edition identification",
+    "sourceUrl": "HTTPS work or edition page",
+    "rightsEvidence": "documented rights rationale and source links",
+    "originalLanguage": "pl",
+    "textFile": "relative local UTF-8 source file (choose this OR textUrl)",
+    "textUrl": "HTTPS direct TXT URL on wolnelektury.pl or its subdomain (choose this OR textFile)"
+  }
+}
