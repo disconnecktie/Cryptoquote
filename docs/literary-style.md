@@ -1,6 +1,6 @@
 # Cryptoquote — literary identity
 
-A restrained editorial aesthetic, independent of Telaryn: charcoal and antique gold (Dark), ivory and bronze (Light), and rose-tinted ivory and plum (Kruszynko). System sans-serif remains the functional UI and puzzle font; Georgia/Times provide a local serif display stack. No external font or image requests. Diamond-and-rule ornament is decorative and excluded from accessibility names. Achievement PNGs use matching palettes and retain the existing dimensions and spoiler-free data contract.
+A restrained editorial aesthetic within the Telaryn product family: restore the original Telaryn-derived charcoal and teal (Dark), cool neutrals and blue (Light), and pink and plum (Kruszynko) functional palettes. Separate decorative accent tokens use antique gold, bronze and rose respectively; they never replace focus, selection or primary action colors. System sans-serif remains the functional UI and puzzle font; Georgia/Times provide a local serif display stack. No external font or image requests. Diamond-and-rule ornament is decorative and excluded from accessibility names. Achievement PNGs use matching palettes and retain the existing dimensions and spoiler-free data contract.
 
 Scope: styling only. No changes to quotation data, dates, schedules, substitution rules, language choices, persistence, or difficulty. Retain the mobile keyboard dock, keyboard focus, active occurrence, hint states and reduced-motion preferences.
 
