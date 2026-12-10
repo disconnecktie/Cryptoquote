@@ -9,6 +9,28 @@ class TriageTests(unittest.TestCase):
         self.assertGreater(assess("Truth and courage are essential to freedom.", "en")["score"],
                            assess("Then he said something to her…", "en")["score"])
 
+    def test_polish_narrative_regressions(self):
+        # Actual excerpts from the pilot audit; labels are editorial hypotheses.
+        weak = [
+            "Obok niego stał jakiś człowiek w wypłowiałej kapocie z rudawym zarostem.",
+            "Młody człowiek umilkł, a że byli w Ogrodzie Botanicznym, więc zdjął kapelusz.",
+            "Gdyby zaś ten człowiek zginął, wszystkie moje rachuby na nic.",
+            "Ubogi człowiek dotknąwszy pieniędzy zaczął się trząść.",
+        ]
+        strong = "Nie ma szczęścia bez wolności i prawdy."
+        for sentence in weak:
+            with self.subTest(sentence=sentence):
+                hints = assess(sentence, "pl")
+                self.assertLess(hints["score"], assess(strong, "pl")["score"])
+                self.assertNotIn("reflective_vocabulary", hints["flags"])
+
+    def test_unbalanced_punctuation(self):
+        for sentence in ('„Prawda jest ważna.', 'Truth matters (always.', '"Truth matters.'):
+            language = "pl" if sentence.startswith("„") else "en"
+            self.assertIn("possible_unbalanced_punctuation", assess(sentence, language)["flags"])
+        for sentence, language in [('„Prawda jest ważna.”', "pl"), ('“Truth matters.”', "en")]:
+            self.assertNotIn("possible_unbalanced_punctuation", assess(sentence, language)["flags"])
+
     def test_dialogue(self):
         self.assertIsNone(assess("— Nie ma szczęścia bez wolności i prawdy.", "pl")["exclusion"])
 
