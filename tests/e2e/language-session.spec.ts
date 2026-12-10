@@ -3,11 +3,14 @@ import {test,expect} from '@playwright/test';
 test.beforeEach(async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('cryptoquote:help:v1','seen'));
 });
-test('production build ignores a saved Polish preference',async({page})=>{
+test('production build restores a saved Polish beta preference',async({page})=>{
  await page.addInitScript(()=>localStorage.setItem('cryptoquote:language:v1','pl'));
  await page.goto('/cryptoquote/');
+ await expect(page.locator('html')).toHaveAttribute('lang','pl');
+ await expect(page.getByRole('combobox')).toHaveValue('pl');
+ await expect(page.getByRole('button',{name:'Rozpocznij zagadkę',exact:true})).toBeVisible();
+ await page.getByRole('combobox').selectOption('en');
  await expect(page.locator('html')).toHaveAttribute('lang','en');
- await expect(page.getByRole('combobox')).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Start puzzle',exact:true})).toBeVisible();
 });
 test('development language switching preserves separate guesses and preference',async({page})=>{
