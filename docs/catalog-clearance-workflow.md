@@ -30,3 +30,7 @@ Candidate decisions require id, evidenceFingerprint, reviewer, reason, attributi
 All three explicit gates must be approved for CLEARED. Source drift forces HOLD even with all approvals; resolve snapshot discrepancies before regenerating the packet. Missing decisions stay UNREVIEWED unless another gate is HOLD or REJECT. REJECT takes precedence. Fingerprints bind decisions to the packet and evidence, not to independently authenticated reviewers. Keep original snapshots, packet and decision files; use new result filenames for subsequent runs. This is a local review artifact, not a production catalog or legal certification. Production export must separately enforce clearance and retain attribution and provenance.
 
     python -m unittest discover -s scripts -p "test_*.py" -v
+
+## Full inventory validation
+
+User-confirmed regression suite: all 40 tests passed. Full packet generation reported 41 sources and 2,230 candidates; 1,123 flagged and 1,107 unflagged. Flagged by language: English 944, Polish 179. Risk flag counts (overlapping): context attribution cue 474, translated/adapted source 573, quotation/dialogue marks 42, fiction/verse 192, near duplicate 2, multiple occurrences 3. No source drift flags reported. Decision template starts with zero source and quotation decisions. These results establish successful packet generation, not independent rights or attribution clearance.
