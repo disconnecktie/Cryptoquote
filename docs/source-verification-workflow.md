@@ -14,4 +14,4 @@ Manifest metadata is carried forward, not independently verified. Text occurrenc
 
 ## Full inventory validation
 
-User-reported execution: 2,230 of 2,230 queued excerpts matched across 41 source works. All 272 Polish excerpts matched both recorded source hash and recorded paragraph location. The 1,958 English excerpts had neither original hash nor original line range recorded. No missing text or source errors reported. This validates text occurrence only. Local 35-test regression confirmation remains pending.
+User-reported execution: 2,230 of 2,230 queued excerpts matched across 41 source works. All 272 Polish excerpts matched both recorded source hash and recorded paragraph location. The 1,958 English excerpts had neither original hash nor original line range recorded. No missing text or source errors reported. This validates text occurrence only. User confirmed all 35 local regression tests passed.
