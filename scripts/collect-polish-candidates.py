@@ -7,6 +7,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+from editorial_triage import rank_candidates
 from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -97,7 +98,7 @@ def excerpts(text):
         paragraph = []
 
 
-def collect(source, text, digest, limit):
+def collect(source, text, digest, limit, *, min_score=None, audit=None, metrics=None):
     unique = {}
     for sentence, start, end in excerpts(text):
         key = "".join(c.upper() for c in sentence if c in ALPHABET or c in LOWER or c.isascii() and c.isdigit())
@@ -112,9 +113,12 @@ def collect(source, text, digest, limit):
             "edition": source["edition"], "rightsEvidence": source["rightsEvidence"],
             "originalLanguage": "pl", "sourceSha256": digest, "status": "UNREVIEWED"
         }
-    # Stable sampling across a work rather than selecting only its opening.
-    ordered = sorted(unique.values(), key=lambda q: q["id"])
-    return ordered[:limit], len(ordered)
+    selected, rows, stats = rank_candidates(unique.values(), limit, min_score)
+    if audit is not None:
+        audit.extend(rows)
+    if metrics is not None:
+        metrics.update(stats)
+    return selected, len(unique)
 
 
 def main():
@@ -122,7 +126,11 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=150)
+    parser.add_argument("--min-score", type=int, default=None)
+    parser.add_argument("--audit-output", type=Path)
     args = parser.parse_args()
+    if args.audit_output and args.audit_output.resolve() == args.output.resolve():
+        parser.error("Audit and candidate output must differ")
     if args.limit < 1:
         parser.error("--limit must be positive")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
@@ -130,6 +138,7 @@ def main():
     if manifest.get("schemaVersion") != 1 or not isinstance(sources, list) or not sources:
         parser.error("Manifest must have schemaVersion 1 and a nonempty sources list")
     records, failures, ids = [], [], set()
+    audit = []
     for source in sources:
         label = source.get("id", "unknown") if isinstance(source, dict) else "unknown"
         try:
@@ -138,8 +147,11 @@ def main():
                 raise ValueError("Duplicate source ID")
             ids.add(label)
             text, digest = read_source(source, args.manifest.parent)
-            selected, total = collect(source, text, digest, args.limit)
-            if not selected:
+            stats = {}
+            selected, total = collect(source, text, digest, args.limit, min_score=args.min_score,
+                                      audit=audit if args.audit_output else None, metrics=stats)
+            print(f"{label}: triage {json.dumps(stats, sort_keys=True)}")
+            if not total:
                 raise ValueError("No eligible candidates")
             records.extend(selected)
             print(f"{label}: {len(selected)} candidates from {total} eligible excerpts")
@@ -147,6 +159,8 @@ def main():
             failures.append({"source": label, "error": str(exc)})
             print(f"{label}: FAILED: {exc}", file=sys.stderr)
     args.output.write_text(json.dumps({"schemaVersion": 1, "status": "UNREVIEWED", "candidates": records, "failures": failures}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if args.audit_output:
+        args.audit_output.write_text(json.dumps({"schemaVersion": 1, "status": "UNREVIEWED", "audit": audit, "failures": failures}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(records)} UNREVIEWED candidates written to {args.output}")
     return 1 if failures else 0
 

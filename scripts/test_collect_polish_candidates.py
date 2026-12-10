@@ -37,6 +37,19 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual(records[0]["sourceSha256"], "fixture-hash")
         self.assertNotIn("reuseBasis", records[0])
 
+    def test_editorial_ranking_integration(self):
+        strong = "Nie ma szczęścia bez wolności i prawdy."
+        weak = "Potem powiedział coś do niej i wyszedł z pokoju."
+        audit, stats = [], {}
+        records, count = collector.collect(self.source, weak + "\n\n" + strong,
+                                           "fixture-hash", 1, audit=audit, metrics=stats)
+        self.assertEqual(count, 2)
+        self.assertEqual(records[0]["text"], strong)
+        self.assertEqual(records[0]["sourceLocation"], "Raw source lines 3-3 (unverified)")
+        self.assertEqual(records[0]["status"], "UNREVIEWED")
+        self.assertEqual(len(audit), 2)
+        self.assertEqual(stats["eligible"], 2)
+
     def test_network_allowlist(self):
         collector.https_url("https://wolnelektury.pl/media/book/txt/example.txt", direct=True)
         for url in ("http://wolnelektury.pl/example.txt", "https://wolnelektury.pl.evil.invalid/example.txt", "https://wolnelektury.pl/example.html"):
