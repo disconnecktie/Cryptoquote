@@ -23,9 +23,9 @@ export function achievement(session:SavedSession,streak:number):Achievement|null
   streak:Number.isSafeInteger(streak)&&streak>0?streak:0};
 }
 const palettes={
- dark:{bg:'#11171d',end:'#203b3b',panel:'#19232c',ink:'#e8edf1',muted:'#b5c3cd',accent:'#a4c9c2',tile:'#28594f',tileInk:'#e8edf1',line:'#526571'},
- light:{bg:'#e9edf2',end:'#d6e4f4',panel:'#ffffff',ink:'#1d232b',muted:'#5f6874',accent:'#235b9b',tile:'#235b9b',tileInk:'#ffffff',line:'#a1acba'},
- kruszynko:{bg:'#fff7fa',end:'#f3dce7',panel:'#fff7fb',ink:'#39212d',muted:'#79475f',accent:'#8b3e65',tile:'#8b3e65',tileInk:'#ffffff',line:'#d59ab6'}
+ dark:{bg:'#17191d',end:'#3d3325',panel:'#22252b',ink:'#f0e9de',muted:'#c0b8ac',accent:'#e3c38a',tile:'#e3c38a',tileInk:'#211b13',line:'#77716a'},
+ light:{bg:'#f3eee4',end:'#e7d9bd',panel:'#fffdf7',ink:'#302a24',muted:'#665d51',accent:'#79521f',tile:'#79521f',tileInk:'#fffdf7',line:'#92816b'},
+ kruszynko:{bg:'#fff3f7',end:'#f2d8e5',panel:'#fffafd',ink:'#39212d',muted:'#79475f',accent:'#8b3e65',tile:'#8b3e65',tileInk:'#ffffff',line:'#a66e8a'}
 } as const;
 /** Allowlisted achievement fields only: no quotation, author, guesses or ciphertext enter the renderer. */
 export function cardLabels(result:Achievement){
@@ -45,16 +45,22 @@ export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:Card
  // Keep story content away from the top/bottom platform overlay areas.
  const top=story?260:92;
  const center=width/2;
- function text(value:string,x:number,y:number,size:number,color:string,weight=500,max=900){
-  ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,max);
+ function text(value:string,x:number,y:number,size:number,color:string,weight=500,max=900,serif=false){
+  ctx.font=weight+' '+size+'px '+(serif?'Georgia, Times New Roman, serif':'system-ui, sans-serif');ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value,x,y,max);
  }
  function panel(x:number,y:number,w:number,h:number,fill:string,stroke:string,r=20){
   ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
  }
  ctx.strokeStyle=p.line;ctx.lineWidth=2;ctx.strokeRect(45,45,width-90,height-90);
  text(copy.eyebrow,center,top,30,p.accent,650);
- text('Cryptoquote',center,top+108,102,p.ink,750);
+ text('Cryptoquote',center,top+108,102,p.ink,600,900,true);
  text(labels.date,center,top+185,35,p.muted);
+ function ornament(y:number){
+  ctx.strokeStyle=p.accent;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(center-94,y);ctx.lineTo(center-16,y);ctx.moveTo(center+16,y);ctx.lineTo(center+94,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(center,y-8);ctx.lineTo(center+8,y);ctx.lineTo(center,y+8);ctx.lineTo(center-8,y);ctx.closePath();ctx.fillStyle=p.accent;ctx.fill();
+ }
+ ornament(top+220);
  const tiles=copy.tiles;
  for(let i=0;i<tiles.length;i++){
   const x=114+i*144;panel(x,top+251,132,148,p.tile,p.accent,14);
@@ -70,7 +76,8 @@ export function drawCard(canvas:HTMLCanvasElement,result:Achievement,format:Card
  if(labels.streak)text(labels.streak,center,top+850,52,p.accent,750);
  const footer=story?top+1080:top+985;
  ctx.beginPath();ctx.moveTo(200,footer-90);ctx.lineTo(880,footer-90);ctx.strokeStyle=p.line;ctx.stroke();
- text(copy.challenge,center,footer,52,p.ink,750);
+ ornament(footer-48);
+ text(copy.challenge,center,footer,52,p.ink,600,900,true);
  text(copy.daily,center,footer+67,34,p.muted);
  panel(122,footer+115,836,94,p.tile,p.accent,18);
  text(labels.url,center,footer+162,40,p.tileInk,650);
