@@ -14,7 +14,7 @@ The collection and verification cache directories can be moved into workspace/ca
 
 ## Maintenance backlog
 
-1. Complete the Polish monthly rotation: edition-specific evidence, explicit owner approval, stable scheduling and browser regression coverage.
-2. Cryptoquote visual consistency pass: CSS tokens, themes, responsive layouts, keyboard and focus states, Polish copy, dialogs and achievement sharing. Capture before/after screenshots and verify behavior across desktop/mobile and English/Polish.
-3. Code documentation pass: cipher invariants, scheduling and session identity, storage migration, hint selection, localization, editorial contracts and deployment. Explain rationale and invariants rather than narrating obvious code. Keep behavior changes in separate PRs.
+1. Extend the deployed twelve-entry Polish rotation toward a monthly rotation: edition-specific evidence, explicit owner approval, stable scheduling and browser regression coverage.
+2. Literary styling is deployed; future visual changes should preserve theme alignment, responsive layout, focus and achievement sharing. See [literary style](literary-style.md).
+3. TKT-136 code documentation pass: cipher invariants, scheduling and session identity, storage migration, hint selection, localization, editorial contracts and deployment. Explain rationale and invariants rather than narrating obvious code. Keep behavior changes in separate PRs.
 4. Telaryn-wide visual audit is a separate project: inventory routes and shared components, establish a token and component baseline, migrate incrementally, and preserve existing behavior and accessibility.
