@@ -11,6 +11,7 @@ export function letterOccurrences(text:string,profile:AlphabetProfile=ENGLISH_AL
 }
 
 const englishRows=Object.freeze(['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']);
+// Polish keys expose diacritics explicitly and exclude Q, V and X from the puzzle alphabet.
 const polishRows=Object.freeze(['WERTYUIOP','ASDFGHJKL','ZCBNM','ĄĆĘŁŃÓŚŹŻ']);
 export function keyboardRows(profile:AlphabetProfile=ENGLISH_ALPHABET):readonly string[]{
   return profile.id==='pl'?polishRows:englishRows;
