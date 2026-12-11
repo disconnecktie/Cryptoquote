@@ -23,6 +23,7 @@ export function polishContextualHints(ciphertext:string,solution:string,guesses:
   counts.set(c,(counts.get(c)??0)+1);
   if(plain.length===chars.length&&guesses[c]&&guesses[c]!==plain[i])wrong.add(c);
  });
+ // Alphabet order breaks equal-frequency ties consistently without relying on browser collation.
  const ranked=[...counts].sort((a,b)=>b[1]-a[1]||order.indexOf(a[0])-order.indexOf(b[0]));
  for(const [c] of ranked)if(wrong.has(c))hints.push({
   id:'wrong:'+c+':'+guesses[c],kind:'reconsider',letters:[c],
