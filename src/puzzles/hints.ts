@@ -31,6 +31,7 @@ export function contextualHints(ciphertext:string,solution:string,guesses:Guesse
     id:'wrong:'+c+':'+guesses[c],kind:'reconsider',letters:[c],
     message:'Reconsider your guess for encrypted '+c+'. It does not fit the quotation. Check its highlighted occurrences before trying another letter.'
   });
+  // Word indices include whitespace tokens, matching the rendered quotation's split.
   const seenWords=new Set<string>();
   const words=ciphertext.split(/(\s+)/);
   const groups:ContextHint[][]=[[],[],[],[],[]];
@@ -64,6 +65,7 @@ export function contextualHints(ciphertext:string,solution:string,guesses:Guesse
 /** Cycle only after every currently useful suggestion has been offered. */
 export function nextContextHint(ciphertext:string,solution:string,guesses:Guesses,seen:readonly string[]):ContextHint{
   const hints=contextualHints(ciphertext,solution,guesses);
+  // The caller clears the seen list only after fallback, not after each substitution.
   const next=hints.find(h=>!seen.includes(h.id));
   if(next)return next;
   return {id:'fallback',kind:'fallback',letters:[],message:hints.length
