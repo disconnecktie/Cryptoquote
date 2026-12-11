@@ -7,6 +7,7 @@ export function useActiveClock(initial:number,running:boolean,onCheckpoint:(ms:n
  const [display,setDisplay]=useState(initial);
  const checkpoint=useRef(onCheckpoint);
  useEffect(()=>{checkpoint.current=onCheckpoint;},[onCheckpoint]);
+ // Monotonic elapsed time is accumulated only during active intervals; wall-clock changes do not count.
  function sample(){
   if(since.current!==null){
    const now=performance.now();
@@ -17,6 +18,7 @@ export function useActiveClock(initial:number,running:boolean,onCheckpoint:(ms:n
  }
  useEffect(()=>{
   const flush=()=>{const ms=sample();setDisplay(ms);checkpoint.current(ms);};
+  // Flush before clearing the interval anchor so blur and lifecycle transitions do not lose active time.
   const pause=()=>{flush();since.current=null;};
   const resume=()=>{if(running&&document.visibilityState==='visible'&&document.hasFocus()&&since.current===null)since.current=performance.now();};
   const sync=()=>{if(document.visibilityState==='visible'&&document.hasFocus())resume();else pause();};
