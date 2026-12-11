@@ -11,6 +11,7 @@ export interface Quotation {
   readonly reuseNote: string;
 }
 
+/** English editorial duplicate heuristic; not suitable for Polish diacritics. */
 export function normalizedText(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
