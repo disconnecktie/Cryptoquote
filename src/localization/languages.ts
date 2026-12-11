@@ -13,6 +13,7 @@ export interface LanguageProfile {
 }
 export const LANGUAGE_KEY='cryptoquote:language:v1';
 const en:LanguageProfile=Object.freeze({id:'en',label:'English',alphabet:ENGLISH_ALPHABET,resolve:createDailyPuzzle});
+// Keep historical resolvers intact when introducing a new dated rotation.
 const resolveBeta=createPolishDailyResolver({
   epoch:'2026-12-10',datasetVersion:'pl-beta-data-v1',scheduleVersion:'pl-beta-schedule-v1',keywordPoolVersion:'pl-beta-keywords-v1',
   catalog:POLISH_BETA_CATALOG,schedule:POLISH_BETA_CATALOG.map(q=>q.id),keywords:['SZYFR','ŻÓŁĆ','MYŚL'],patterns:POLISH_PATTERNS
