@@ -36,6 +36,7 @@ export default function App(){
     try{rememberLanguage(window.localStorage,next);}catch{/* storage unavailable */}
     setLanguage(next);
   }
+  // Remount language-specific state instead of reusing a session or alphabet across languages.
   return <Game key={language.id} language={language} onLanguageChange={switchLanguage}/>;
 }
 function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageChange:(next:LanguageProfile)=>void}){
@@ -75,6 +76,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
   const [revealed,setRevealed]=useState(restored.session.status==='revealed');
   const [confirmReveal,setConfirmReveal]=useState(false);
   const occurrences=letterOccurrences(daily.puzzle.ciphertext,profile);
+  // Selection is an occurrence as well as a symbol: repeated letters share guesses, not cursor position.
   const anchor=occurrences[selectedIndex]===selected?selectedIndex:occurrences.indexOf(selected);
   function selectOccurrence(index:number,moveFocus=false){
     const letter=occurrences[index];
@@ -104,6 +106,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
     const seen=usageRef.current.seen;
     const hint=(language.id==='pl'?nextPolishContextHint:nextContextHint)(daily.puzzle.ciphertext,daily.reveal().text,play.guesses,seen);
     setCoach({hint,guesses:play.guesses});
+    // Preserve clue history across edits and reloads; fallback opens another review cycle.
     const next={count:usageRef.current.count+1,availableAt:now+HINT_COOLDOWN_MS,seen:hint.kind==='fallback'?[]:[...seen,hint.id].slice(-512)};
     usageRef.current=next;
     setUsage(next);setHintNow(now);
@@ -113,6 +116,7 @@ function Game({language,onLanguageChange}:{language:LanguageProfile;onLanguageCh
   const [history]=useState(()=>{try{return readHistory(window.localStorage,daily.puzzle.date,profile,language.resolve);}catch{return [];}});
   const [showStats,setShowStats]=useState(false);
   const snapshot:SavedSession={version:1,...(language.id==='pl'?{language:'pl' as const}:{}),puzzleId:daily.puzzle.id,date:daily.puzzle.date,started,play,selected,selectedIndex:anchor,status:!started?'ready':revealed?'revealed':solved?'solved':'in_progress',elapsedMs:restored.session.elapsedMs,hintCount:usage.count,hintAvailableAt:usage.availableAt,hintSeen:usage.seen};
+  // Timer callbacks checkpoint the latest state, not the render that first installed the clock.
   const latest=useRef(snapshot);
   function persist(ms:number){
     latest.current={...latest.current,elapsedMs:ms};
