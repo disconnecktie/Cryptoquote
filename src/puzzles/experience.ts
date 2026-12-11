@@ -2,6 +2,7 @@ import type {Guesses} from './play';
 /** Find the next blank occurrence, starting at the actual selected tile. */
 export function nextBlankOccurrence(letters:readonly string[],selectedIndex:number,guesses:Guesses):number|undefined {
  const start=Number.isInteger(selectedIndex)&&selectedIndex>=0&&selectedIndex<letters.length?selectedIndex:-1;
+ // Search at most one full cycle, skipping every occurrence whose symbol already has a guess.
  for(let step=1;step<=letters.length;step++){
   const index=(start+step)%letters.length;
   const letter=letters[index];
