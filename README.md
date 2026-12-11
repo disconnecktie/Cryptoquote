@@ -6,21 +6,26 @@ Cryptoquote is a free daily substitution puzzle built independently using Telary
 
 [Play today's Cryptoquote](https://telaryn.app/cryptoquote/)
 
-**Latest source release:** v1.1.2. Production updates are deployed separately through Telaryn.
+**Current application:** bilingual English/Polish daily puzzles with the literary visual refresh (December 2026). The package version remains 1.1.2; production is pinned to a reviewed commit through Telaryn.
 
 ![Cryptoquote — daily puzzles, free to play](public/social-card.png)
 
 ## Features
 
-- 365 curated historical quotations from 34 authors, with source links and a deterministic annual rotation.
+- English: 365 curated historical quotations from 34 authors, with source links and a deterministic annual rotation.
+- Polish (beta): 12 historical quotations from three authors, with a separate daily rotation, Polish diacritics, localized controls and independent progress/statistics.
 - Three difficulty modes: Easy (one solved letter, frequency analysis, common patterns and contextual hints), Medium (one solved letter), and Hard (no hints).
 - Physical and on-screen keyboards, substitution tracking, undo/redo and reset.
 - Automatic advancement from the selected occurrence to the next unfilled letter.
 - Browser-local progress, active solving time, completion statistics and streaks; no account required.
 - Theme-aware achievement cards for Stories (1080 × 1920) and portrait feeds (1080 × 1350), with preview, native image sharing where supported and PNG download.
 - Countdown to the next daily challenge after completing or revealing a puzzle. New puzzles arrive at midnight UTC.
-- Dark, Light and Kruszynko themes, first-visit help, and responsive desktop and mobile layouts.
+- Dark, Light and Kruszynko themes with Telaryn-derived functional colors, serif headings, decorative literary details, first-visit help and responsive desktop/mobile layouts.
 - Home-screen installation metadata and icons for supported browsers. Internet access is required; no offline service worker.
+
+## December 2026 bilingual and visual updates
+
+Polish support preserves distinct alphabet symbols (including Ą, Ć, Ę, Ł, Ń, Ó, Ś, Ź and Ż). Its 12-day rotation begins December 11, 2026 UTC; historical beta dates retain their original puzzle identity. The visual refresh preserves gameplay while refining the masthead, controls, mobile layout, quotation reveal and achievement cards. Fluent review of Polish copy remains welcome.
 
 ## What's new in v1.1.2
 
@@ -79,6 +84,11 @@ Built with React, TypeScript and Vite. The cipher, daily schedule and browser-lo
 - [Quotation sourcing and review policy](docs/quotation-policy.md)
 - [Dataset documentation](src/data/README.md)
 - [Local storage and statistics](docs/local-storage.md)
+- [Daily scheduling and compatibility](docs/puzzle-compatibility.md)
+- [Polish rotation provenance](docs/polish-rotation-review.md)
+- [Literary visual identity](docs/literary-style.md)
+- [Editorial workspace](docs/editorial-workspace.md)
+- [Maintainer workflow and follow-up candidates](docs/maintainability.md)
 
 ## Licensing
 
