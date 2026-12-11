@@ -16,6 +16,7 @@ export function PlayerHelp({kind,onClose,language='en'}:{kind:'help'|'about';onC
   const dialog=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     const node=dialog.current;
+    // Native modal focus is temporary; return the player to the previous control on dismissal.
     const previous=document.activeElement;
     node?.showModal();
     return ()=>{node?.close();if(previous instanceof HTMLElement)previous.focus();};
