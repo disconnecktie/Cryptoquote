@@ -15,6 +15,7 @@ export function AchievementCard({result,theme,onClose}:{result:Achievement;theme
   node?.showModal();return()=>{node?.close();if(previous instanceof HTMLElement)previous.focus();};
  },[]);
  useEffect(()=>{
+  // Ignore stale asynchronous renders and release object URLs when the selected format changes.
   let active=true,url='';
   setPreview(null);setError('');
   makeCard(result,format,theme).then(file=>{

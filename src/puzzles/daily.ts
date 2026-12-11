@@ -90,6 +90,7 @@ function frequencies(text: string, profile: AlphabetProfile = ENGLISH_ALPHABET):
 export function createDailyPuzzle(date: string = utcDate()): DailyPuzzle {
   const quote = selectQuotation(date);
   const seed = dailySeed(date, quote.id);
+  // Only editorial replacements need an extra identity segment; keep legacy sessions readable.
   const id = [SCHEDULE_VERSION, DATASET_VERSION, KEYWORD_POOL_VERSION, ...(quote.id.includes('-editorial2-') ? [quote.id] : []), date].join(':');
   return buildDaily(quote,date,id,seed,KEYWORDS,ENGLISH_ALPHABET,PATTERNS);
 }
@@ -100,6 +101,7 @@ function buildDaily(quote:Quotation,date:string,id:string,seed:string,keywords:r
   const puzzle = Object.freeze({ id, date, ciphertext });
   const frequency = frequencies(ciphertext, profile);
   if (!frequency.length) throw new RangeError('Quotation has no enciphered letters');
+  // A seeded hint selects from encrypted letters actually present; difficulty never changes the mapping.
   const hintLetter = frequency[hash(seed + ':hint') % frequency.length]!.letter;
   const inverse = invertMapping(mapping, profile);
   const hint = Object.freeze({ encrypted: hintLetter, plain: inverse[hintLetter]! });
@@ -121,7 +123,7 @@ function buildDaily(quote:Quotation,date:string,id:string,seed:string,keywords:r
   });
 }
 
-/** Explicit, versioned Polish inputs. No default catalog until editorial approval. */
+/** Explicit, versioned inputs supplied by the locale layer from reviewed Polish catalogs. */
 export interface PolishDailyConfig {
   readonly epoch: string;
   readonly datasetVersion: string;
@@ -164,6 +166,7 @@ export function createPolishDailyResolver(config:PolishDailyConfig):(date?:strin
   for(const word of keywords)keywordAlphabet(word,POLISH_ALPHABET);
   const patterns=Object.freeze([...config.patterns]);
   const epoch=Date.parse(config.epoch+'T00:00:00.000Z');
+  // Language and version tokens keep Polish records distinct from English and earlier rotations.
   const versions=['pl',config.scheduleVersion,config.datasetVersion,config.keywordPoolVersion];
   return (date=utcDate())=>{
     dailySeed(date,'calendar');

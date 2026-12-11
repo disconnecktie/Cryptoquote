@@ -259,7 +259,7 @@ footer { border-top:1px solid var(--panel-border); padding-top:14px; }
 .brand-wordmark .brand-ornament { width:100%; margin:5px 0 10px; }
 
 @media (max-width:760px) {
-  /* Deliberate two-row utility layout instead of an uneven flex wrap. */
+  /* Deliberate two-row utility layout avoids language-dependent wrapping and keeps full touch targets. */
   .header-controls {
     display:grid;
     grid-template-columns:minmax(0,1fr) auto;

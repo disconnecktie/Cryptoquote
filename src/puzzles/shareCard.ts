@@ -22,6 +22,7 @@ export function achievement(session:SavedSession,streak:number):Achievement|null
   elapsedMs:Number.isSafeInteger(session.elapsedMs)&&session.elapsedMs>0?session.elapsedMs:0,
   streak:Number.isSafeInteger(streak)&&streak>0?streak:0};
 }
+// Match functional CSS theme colors while keeping the literary ornament independent.
 const palettes={
  dark:{bg:'#11171d',end:'#203b3b',panel:'#19232c',ink:'#e8edf1',muted:'#b5c3cd',accent:'#a4c9c2',tile:'#28594f',tileInk:'#e8edf1',line:'#526571',ornament:'#d3b480'},
  light:{bg:'#e9edf2',end:'#d6e4f4',panel:'#ffffff',ink:'#1d232b',muted:'#5f6874',accent:'#235b9b',tile:'#235b9b',tileInk:'#ffffff',line:'#a1acba',ornament:'#927342'},

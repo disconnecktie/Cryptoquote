@@ -23,6 +23,7 @@ export function readHistory(storage:Pick<Storage,'length'|'key'|'getItem'>,today
   const date=key.slice(-10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today)continue;
   try{
+   // Reconstruct the exact historical puzzle before counting any stored record.
    const daily=resolve(date);
    if(key!==storageKey(daily,profile))continue;
    const raw=storage.getItem(key);

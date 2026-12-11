@@ -3,6 +3,7 @@ export const ENGLISH_ALPHABET = Object.freeze({ id: 'en', letters: 'ABCDEFGHIJKL
 export const POLISH_ALPHABET = Object.freeze({ id: 'pl', letters: 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ', normalization: 'NFC' } as const);
 export type AlphabetProfile = typeof ENGLISH_ALPHABET | typeof POLISH_ALPHABET;
 
+// NFC composes Polish diacritics without changing the legacy English seed/text contract.
 export function normalizeText(text: string, profile: AlphabetProfile): string {
   return profile.normalization === 'NFC' ? text.normalize('NFC') : text;
 }

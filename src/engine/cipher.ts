@@ -23,6 +23,7 @@ function seededRandom(seed: string): () => number {
   };
 }
 
+/** Require a complete permutation: unique outputs and no fixed points are game rules. */
 export function isValidMapping(value: unknown, profile: AlphabetProfile = ENGLISH_ALPHABET): value is CipherMapping {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const keys = Reflect.ownKeys(value);
@@ -156,6 +157,7 @@ export function generateKeyedMapping(seed: string, method: KeyedMethod, keyword:
 export function generateDailyMapping(seed: string, keywords: readonly string[], profile: AlphabetProfile = ENGLISH_ALPHABET): CipherMapping {
   if (typeof seed !== 'string' || !seed.length) throw new TypeError('Seed must be a nonempty string');
   if (!Array.isArray(keywords) || !keywords.length) throw new TypeError('At least one keyword is required');
+  // Deduplicate equivalent keyed alphabets without sorting: pool order affects issued puzzles.
   const pool = [...new Map(keywords.map(word => [keywordAlphabet(word, profile), word])).values()];
   const random = seededRandom(JSON.stringify(['daily-keyed-v1', seed]));
   const methods: KeyedMethod[] = pool.length > 1 ? ['K1', 'K2', 'K3', 'K4'] : ['K1', 'K2', 'K3'];
