@@ -41,6 +41,7 @@ function validHintId(id:unknown,profile:AlphabetProfile):id is string {
 export function freshSession(daily:DailyPuzzle,profile:AlphabetProfile=ENGLISH_ALPHABET):SavedSession {
  return {version:1,...(profile.id==='pl'?{language:'pl' as const}:{}),puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:false,play:newPlay('hard',[]),selected:'',status:'ready',elapsedMs:0};
 }
+// Stored guesses and every history snapshot must obey the same substitution and locked-hint rules.
 function parseGuesses(v:unknown,hints:readonly Substitution[],profile:AlphabetProfile):Guesses|null {
  if(!isObject(v))return null;
  const entries=Object.entries(v);
@@ -68,18 +69,21 @@ export function decodeSession(raw:string,daily:DailyPuzzle,profile:AlphabetProfi
   const p=v.play;
   if(!isDifficulty(p.difficulty)||p.easiest!==p.difficulty||!(v.selected===''||isLetter(v.selected,profile)))return null;
   if(typeof v.elapsedMs!=='number'||!Number.isSafeInteger(v.elapsedMs)||v.elapsedMs<0)return null;
+  // Reconstruct assistance from the resolver rather than trusting serialized locked letters.
   const hints=v.started?daily.assistance(p.difficulty).preSolved:[];
   const guesses=parseGuesses(p.guesses,hints,profile),past=parseHistory(p.past,hints,profile),future=parseHistory(p.future,hints,profile);
   if(!guesses||!past||!future)return null;
   if(!v.started&&(Object.keys(guesses).length||past.length||future.length||v.selected!==''||v.elapsedMs!==0))return null;
   const answer=candidate(daily.puzzle.ciphertext,guesses,profile);
   const solved=v.started&&answer!==null&&daily.check(answer).solved;
+  // Recompute solved status; a reveal is terminal but never a credited solve.
   const status=!v.started?'ready':solved?'solved':v.status==='revealed'?'revealed':'in_progress';
   if(v.status!==status)return null;
   const validCounter=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0;
   const hintCount=v.started&&p.difficulty==='easy'&&validCounter(v.hintCount)?v.hintCount:0;
   const hintAvailableAt=hintCount>0&&validCounter(v.hintAvailableAt)?v.hintAvailableAt:0;
   const occurrences=letterOccurrences(daily.puzzle.ciphertext,profile);
+  // Older records lack an occurrence index; discard mismatched indices without losing valid guesses.
   const selectedIndex=typeof v.selectedIndex==='number'&&Number.isInteger(v.selectedIndex)&&v.selectedIndex>=0&&occurrences[v.selectedIndex]===v.selected?v.selectedIndex:undefined;
   const hintSeen=hintCount>0&&Array.isArray(v.hintSeen)?[...new Set(v.hintSeen.filter((id:unknown):id is string=>validHintId(id,profile)))].slice(-512):[];
   return {version:1,...(profile.id==='pl'?{language:'pl' as const}:{}),puzzleId:daily.puzzle.id,date:daily.puzzle.date,started:v.started,selected:v.selected,...(selectedIndex!==undefined?{selectedIndex}:{}),status,elapsedMs:v.elapsedMs,...(hintCount>0?{hintCount,hintAvailableAt}:{}),...(hintSeen.length?{hintSeen}:{}),play:{difficulty:p.difficulty,easiest:p.difficulty,guesses,past,future,locked:hints}};
@@ -96,6 +100,7 @@ export function loadSession(daily:DailyPuzzle,storage:StoragePort,profile:Alphab
 export function saveSession(daily:DailyPuzzle,storage:StoragePort,session:SavedSession,profile:AlphabetProfile=ENGLISH_ALPHABET):boolean {
  try {
   if(session.puzzleId!==daily.puzzle.id||session.date!==daily.puzzle.date||(session.language??'en')!==profile.id)return false;
+  // Keep the closest undo/redo snapshots; their arrays have opposite chronological orientations.
   const snapshot={...session,play:{...session.play,past:session.play.past.slice(-HISTORY_LIMIT),future:session.play.future.slice(0,HISTORY_LIMIT)}};
   storage.setItem(storageKey(daily,profile),JSON.stringify(snapshot));return true;
  } catch {return false;}
