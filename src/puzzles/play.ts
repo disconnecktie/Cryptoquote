@@ -15,6 +15,7 @@ export function newPlay(difficulty:Difficulty, locked:readonly Substitution[]):P
   return {guesses:Object.fromEntries(locked.map(h=>[h.encrypted,h.plain])),past:[],future:[],difficulty,easiest:difficulty,locked};
 }
 export type AssignmentError='invalid'|'locked'|'self'|'conflict';
+/** Apply one encrypted-to-plain assignment; rejected or unchanged inputs preserve state identity. */
 export function assign(state:PlayState, encrypted:string, plain:string, profile:AlphabetProfile=ENGLISH_ALPHABET): {state:PlayState; error:string; errorCode?:AssignmentError; conflict?:string} {
   if (!letter(encrypted,profile) || (plain!==''&&!letter(plain,profile))) return {state,errorCode:'invalid',error:profile.id==='en'?'Use letters A–Z.':'Use letters from the puzzle alphabet.'};
   if (state.locked.some(h=>h.encrypted===encrypted)) return {state,errorCode:'locked',error:'This letter is provided by the hint.'};
@@ -45,8 +46,10 @@ export function changeDifficulty(state:PlayState,difficulty:Difficulty,hints:rea
     for(const k of Object.keys(guesses)) if(k!==h.encrypted&&guesses[k]===h.plain) delete guesses[k];
     guesses[h.encrypted]=h.plain;
   }
+  // Drop old history because undo could otherwise remove or conflict with newly locked hints.
   return {...state,guesses,difficulty,easiest:rank[difficulty]<rank[state.easiest]?difficulty:state.easiest,locked:hints,past:[],future:[]};
 }
+/** Return null until every enciphered occurrence has a guess; retain punctuation for exact checking. */
 export function candidate(ciphertext:string,guesses:Guesses,profile:AlphabetProfile=ENGLISH_ALPHABET):string|null {
   const output:string[]=[];
   for(const c of normalizeText(ciphertext,profile)){
